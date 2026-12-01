@@ -15,7 +15,7 @@ function netBuild(){
   NET.fish.forEach(f=>{f.x=f.hx;f.y=f.hy;f.vx=0;f.vy=0;f.ph=rnd()*6.28;f.jit=rnd();f.th=rnd()*6.28});
   const real=NET.fish.filter(f=>f.kind!=="noise").sort(()=>rnd()-.5);
   real.forEach((f,i)=>{f.multi=i<1112;f.hot=false});
-  /* 撒網情境：IPC＋時間段撈到的魚中真 SEP 極少（示意） */NET.fish.forEach(f=>{f.sep0=rnd()<.08;f.keep=rnd()<.1;f.col0=Object.values(ARM_COL)[Math.floor(rnd()*6)]});[...real].sort(()=>rnd()-.5).slice(0,152).forEach((f,i)=>{f.hot=true;f.hi=i});NET.ex=real.find(f=>f.hot&&f.kind==="deep")}
+  /* 撒網情境：IPC＋時間段撈到的魚中真 SEP 極少（示意） */NET.fish.forEach(f=>{f.sep0=rnd()<.08;f.keep=rnd()<.1;f.col0=Object.values(ARM_COL)[Math.floor(rnd()*6)]});[...real].sort(()=>rnd()-.5).slice(0,CITE51).forEach((f,i)=>{f.hot=true;f.hi=i});NET.ex=real.find(f=>f.hot&&f.kind==="deep")}
 function netStart(i){NET.step=i;NET.tt=0;NET.checked=0;if(!NET.fish.length||NET.lastW!==W||NET.lastH!==H){netBuild();NET.lastW=W;NET.lastH=H}
   NET.fish.forEach(f=>{f.caught=false;f.esc=0;f.lit=null;f.bx=(rnd()-.5);f.by=rnd()});
   if(i>=2&&i<4)NET.fish.forEach(f=>{if(f.kind==="core")f.caught=true});
@@ -60,7 +60,7 @@ function netFrame(now){
     if(f.caught&&st<2){caught++;if(f.kind!=="noise")real++}
     if(st===1&&f.kind==="deep")deepLeft++;
     if(st===2&&(f.kind==="core"||f.lit)){orbit++;if(f.lit==="AB")ab++}}
-  if(st===3){orbit=152}
+  if(st===3){orbit=CITE51}
   // draw fish
   const grp={dim:[],grey:[],blue:[],B:[],A:[],AB:[],gold0:[]};
   for(const f of NET.fish){
@@ -111,7 +111,7 @@ function netFrame(now){
     beams.forEach(b=>{const len=Math.max(W,H)*.9;const gg=ctx.createRadialGradient(L.x,L.y,0,L.x,L.y,len);gg.addColorStop(0,`rgba(${b.col},.28)`);gg.addColorStop(1,`rgba(${b.col},0)`);ctx.fillStyle=gg;
       ctx.beginPath();ctx.moveTo(L.x,L.y);ctx.arc(L.x,L.y,len,b.a-.11,b.a+.11);ctx.closePath();ctx.fill()});
     if(st===3){ctx.globalAlpha=.95;ctx.fillStyle=COL.gold;ctx.beginPath();NET.fish.forEach(f=>{if(f.hot)fishPath(f,3.2)});ctx.fill();ctx.globalAlpha=1;
-      const e=NET.ex;label(L.x,L.y-L.R*1.25-18,"聚光燈：先驗 152 件","被引 51 次以上 · 約 US$152 萬",COL.gold);
+      const e=NET.ex;label(L.x,L.y-L.R*1.25-18,"聚光燈：先驗 "+CITE51+" 件","被引 51 次以上 · 約 US$"+CITE51+" 萬",COL.gold);
       if(e){ctx.strokeStyle=COL.gold;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(e.x,e.y,11+Math.sin(t*.005)*2,0,6.28);ctx.stroke();
         const bx=Math.min(e.x+18,W-(W<860?250:600)),by=e.y+16;ctx.fillStyle="rgba(4,11,22,.92)";ctx.fillRect(bx,by,232,66);ctx.fillStyle=COL.gold;ctx.fillRect(bx,by,3,66);
         ctx.textAlign="left";ctx.font="700 12px 'IBM Plex Mono',monospace";ctx.fillStyle="#fff";ctx.fillText("US 2014/0286413 A1",bx+10,by+17);
@@ -124,6 +124,6 @@ function netFrame(now){
     ctx.font="500 11px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.fillStyle="#9fd8ff";
     const bl=(b,txt)=>{const r=H*.5;ctx.fillStyle=`rgb(${b.col})`;ctx.fillText(txt,L.x+Math.cos(b.a)*r,L.y+Math.sin(b.a)*r)};bl(beams[0],"B 光束 · 引用網絡");bl(beams[1],"A 光束 · JCT-VC 提案人")}}
   NET.tick=(NET.tick||0)+1;
-  if(NET.tick%6===0){document.getElementById('nc1').textContent=(st>=2?orbit:caught).toLocaleString();document.getElementById('nc2').textContent=st===3?"$1.52M":st===0?"0 / "+(NET.checked||0):(st===1?deepLeft:ab).toLocaleString()}
+  if(NET.tick%6===0){document.getElementById('nc1').textContent=(st>=2?orbit:caught).toLocaleString();document.getElementById('nc2').textContent=st===3?"$"+(CITE51/100).toFixed(2)+"M":st===0?"0 / "+(NET.checked||0):(st===1?deepLeft:ab).toLocaleString()}
 }
 netStart(0);

@@ -38,8 +38,10 @@ function citeSample(){const b=pickW(CITE_BINS,x=>x[2]);return Math.round(b[0]+Ma
 function mk(o){return Object.assign({x:W/2+(rnd()-.5)*W,y:H/2+(rnd()-.5)*H,vx:0,vy:0,ph:rnd()*6.28,alpha:0,r0:0,th:rnd()*6.28},o)}
 // Qualcomm
 const qFish=[];
-// 期末報告：1–10 次 50.9%、被引 51+ 共 152 件、平均 13.6、最高 727
-const CITE_PLAN=[];for(let i=0;i<3044;i++){const r=Math.pow(rnd(),6);CITE_PLAN.push(i<1549?1+Math.floor(r*10):i<2481?11+Math.floor(r*20):i<2892?31+Math.floor(r*20):51+Math.floor(Math.pow(rnd(),12)*300))}
+// 被引次數直接取自合併去重主表（QREC 逐筆）：51 次以上 251、31–50 次 120、11–30 次 271、0–10 次 2,402；平均 13.6、最高 727
+// 舊版依期末報告比例隨機產生並消耗 3,044＋152 次 rnd()；此處照數空轉，讓後面每條魚的位置與舊版相同
+const CITE_PLAN=QREC.map(r=>+r[3]).sort((a,b)=>a-b);for(let i=0;i<3044+152;i++)rnd();
+const CITE51=CITE_PLAN.filter(c=>c>=51).length;
 for(let i=0;i<3044;i++){
   const arm=pickW(ARMS,a=>a[2])[0],cites=CITE_PLAN[i];
   const f=mk({who:"q",arm,year:yearPool[i],cites,r0:Math.pow(rnd(),.75),jit:rnd()});

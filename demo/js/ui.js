@@ -35,7 +35,7 @@ play.onclick=()=>{if(timer){clearInterval(timer);timer=null;play.textContent=pla
   const y0=+yr.min,y1=+yr.max;if(year>=y1)setYear(y0);else setYear(year);play.textContent="❚❚ 暫停";
   timer=setInterval(()=>{if(year>=y1){clearInterval(timer);timer=null;play.textContent=playLbl();return}setYear(year+1)},(mode==="ocean"?1700:1400)/SPEED)};
 /* color-by toggle */
-const CB_LEG={arm:()=>ARMS.map(([k,l,c])=>[`${k} ${l}`,ARM_COL[k],c]),geo:()=>GEO.map(([k,n,c])=>[k,c,n]),cite:()=>[["被引 51+（核心 152）","#ffd166",152],["31–50","#ff8a4c",411],["11–30","#3fa9e6",932],["1–10","#2b5d86",1549]]};
+const CB_LEG={arm:()=>ARMS.map(([k,l,c])=>[`${k} ${l}`,ARM_COL[k],c]),geo:()=>GEO.map(([k,n,c])=>[k,c,n]),cite:()=>{const n=(a,b)=>CITE_PLAN.filter(c=>c>=a&&c<=b).length;return [["被引 51+（核心 "+CITE51+"）","#ffd166",CITE51],["31–50","#ff8a4c",n(31,50)],["11–30","#3fa9e6",n(11,30)],["0–10","#2b5d86",n(0,10)]]}};
 function setColorBy(k){COLORBY=k;document.querySelectorAll('#colorBy button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k));
   if(k==="geo"&&mode==="ocean"){const pct=(T,c)=>{const t=T.reduce((a,b)=>a+b[1],0),r=T.find(x=>x[0]===c);return r?Math.round(r[1]/t*1000)/10+"%":"—"};
     const cs=["US","CN","JP","KR","TW","WO","其他"];

@@ -8,13 +8,13 @@ function frame(now){
   if(mode==="eco"){ECO.tt+=dtt*sp;ecoFrame(ECO.tt,dtt*sp);if(window.CINE_OK)ecoFX(now);requestAnimationFrame(frame);return}
   simT+=dtt*sp;const t=simT;step(t);
   ctx.fillStyle="#050c18";ctx.fillRect(0,0,W,H);
-  if(mode==="vortex")drawVortexBg(t);else{drawCosmos(t,now);drawThalBack(t,now);drawRingDust(t,false);drawSaturnBg();}
+  if(mode==="vortex")drawVortexBg(t);else{drawCosmos(t,now);if(window.SATDECO_OK)decoBack(t,now);drawThalBack(t,now);drawRingDust(t,false);drawSaturnBg();}
   fadeTrail();ctx=trx;ctx.globalCompositeOperation="lighter";
   if(mode==="vortex")drawStreams(t);
   if(mode==="saturn"){const back=[],front=[];for(const f of fish)((f.z??0)<0?back:front).push(f);drawBatch(back,.28);drawBatch(front,.62)}
   else drawBatch(fish,1);
   ctx.globalCompositeOperation="source-over";ctx=MAIN;ctx.globalCompositeOperation="lighter";ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(trail,0,0,W,H);ctx.restore();ctx.globalCompositeOperation="source-over";
-  if(mode==="saturn"){drawRingDust(t,true);drawThalFront(t,now);if(window.CINE_OK)drawSatFX(t,now)}
+  if(mode==="saturn"){drawRingDust(t,true);drawThalFront(t,now);if(window.CINE_OK)drawSatFX(t,now);if(window.SATDECO_OK)decoFront()}
   if(mode==="vortex")drawVortexWaves(t);
   for(const f of fish){if(!f.big||f.alpha<.3)continue;const B=f.big,sz=4.4+Math.min(2,Math.sqrt(B.cites)/15),br=.5+.5*Math.sin(now*.0032+B.rank*1.7),c=B.pool==="q"?["#22e3ff","#c9fbff"]:["#ffd166","#fff1c2"];
     ctx.strokeStyle=c[0];ctx.globalAlpha=.6*(1-br);ctx.lineWidth=1;ctx.beginPath();ctx.arc(f.x,f.y,sz*(1.4+2.6*br),0,6.28);ctx.stroke();ctx.globalAlpha=1;

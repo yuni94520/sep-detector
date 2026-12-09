@@ -63,7 +63,7 @@ function metricsHTML(){return `<p class="kick">第七幕 · 數字背後的證�
   METRICS.map(m=>`<div class="row"><b>${m[0]}<i>${m[1]}</i></b><div><span>${m[2]}</span><em>${m[3]}</em></div></div>`).join('')+`</div>`}
 function layoutText(){TXE.forEach(o=>{o.top=o.el.offsetTop;o.h=o.el.offsetHeight})}
 const LBE=LABELS.map(d=>{const el=document.createElement('div');el.className='lbl '+d.cls;el.innerHTML=d.html;lbL.appendChild(el);return{d,el}});
-const fade=(T,f,t,w=.16)=>Math.min(ss(clamp((T-f)/w)),ss(clamp((t-T)/w)));
+const fade=(T,f,t,w=.16)=>Math.min(f<=0?1:ss(clamp((T-f)/w)),ss(clamp((t-T)/w)));
 function waterlineY(cy){if(cy>=.7)return innerHeight*2;if(cy<=-.7)return-innerHeight;const Ly=-cy/.7*1.12;return(1-(Ly+1)/2)*innerHeight}
 function updText(T,cam){const wl=waterlineY(cam.pos[1]);
   for(const o of TXE){const d=o.d,v=fade(T,d.f,d.t);const on=v>.001;if(on!==o.on){o.el.classList.toggle('on',on);o.on=on;if(on)layoutText()}if(!on)continue;

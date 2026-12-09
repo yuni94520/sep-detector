@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>講者視窗 · SEP 必要性檢測系統</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1513;--line:rgba(200,230,220,.16);--ink:#e8f3ef;--dim:#8fa9a2;--gold:#e8c987;--warn:#ff9a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;gap:18px;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;letter-spacing:.08em}
+.clock{margin-left:auto;font:500 28px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.clock small{font-size:13px;color:var(--dim);margin-left:8px}
+.over{color:var(--warn)}
+main{display:grid;grid-template-columns:1fr 300px;min-height:0}
+.note{padding:22px 26px;overflow:auto;font-size:24px;line-height:1.75}
+.note .nx{margin-top:26px;font-size:16px;color:var(--dim);border-top:1px dashed var(--line);padding-top:14px}
+aside{border-left:1px solid var(--line);padding:16px;overflow:auto}
+aside h2{font-size:12px;letter-spacing:.2em;color:var(--dim);margin:14px 0 8px;font-weight:500}
+.acts{display:grid;grid-template-columns:1fr;gap:4px}
+.acts button{display:flex;justify-content:space-between;text-align:left}
+.acts button.cur{border-color:var(--gold);color:var(--gold)}
+.acts button small{color:var(--dim);font-family:"IBM Plex Mono",monospace}
+button{font:500 14px inherit;font-family:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);padding:8px 10px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+footer{display:flex;gap:10px;padding:12px 20px;border-top:1px solid var(--line);align-items:center}
+footer .big{font-size:20px;padding:12px 28px}
+.beat{font:500 14px "IBM Plex Mono",monospace;color:var(--dim)}
+.st{font:12px "IBM Plex Mono",monospace;color:var(--dim);margin-left:auto}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">等待展示頁…</h1><span class="beat" id="beat"></span><div class="clock"><span id="ta">0:00</span><small id="tb">/ 0:55</small><span style="margin:0 14px;color:var(--dim)">|</span><span id="tt">0:00</span><small>/ 10:00（九幕 9:30＋預留 0:30）</small></div></header>
+<main>
+  <div class="note"><div id="note">在展示頁按 N 開啟本視窗。本視窗只給講者看，請拖到筆電螢幕，不要放在投影畫面。</div><div class="nx" id="nx"></div></div>
+  <aside>
+    <h2>跳到第幾幕</h2><div class="acts" id="acts"></div>
+    <h2>原始動畫階段（覆寫目前畫面）</h2>
+    <div class="row"><button data-h="mode=net&step=0&hud=0">撒網 ①</button><button data-h="mode=net&step=1&hud=0">②</button><button data-h="mode=net&step=2&hud=0">③</button><button data-h="mode=net&step=3&hud=0">④</button></div>
+    <div class="row" style="margin-top:6px"><button data-h="mode=saturn&phase=0&hud=0">土星 P0</button><button data-h="mode=saturn&phase=1&hud=0">P1</button><button data-h="mode=saturn&phase=2&hud=0">P2</button><button data-h="mode=saturn&phase=3&hud=0">P3</button><button data-h="mode=saturn&phase=4&hud=0">P4</button></div>
+    <div class="row" style="margin-top:6px"><button data-h="mode=vortex&year=2020&hud=0">漩渦</button><button data-c="hud">原始面板 顯示／隱藏</button><button data-c="interact">滑鼠互動</button></div>
+    <h2>控制</h2>
+    <div class="row"><button data-c="black">黑幕 B</button><button data-c="pause">暫停 P</button><button data-c="present">發表模式 M</button><button data-c="reset">計時歸零</button></div>
+    <p style="font-size:12px;color:var(--dim);line-height:1.6;margin-top:14px">原始動畫按鈕只在畫面正顯示原始動畫時有效；往下一步時自動回到腳本設定的階段。</p>
+  </aside>
+</main>
+<footer><button class="big" data-c="prev">◀ 上一步</button><button class="big" data-c="next">下一步 ▶</button><span class="st" id="st"></span></footer>
+<script>
+(function(){
+  const bc=('BroadcastChannel' in window)?new BroadcastChannel('sep-present'):null;
+  const send=m=>{if(bc)bc.postMessage(m);else try{opener&&opener.PRESENT_CMD&&opener.PRESENT_CMD(m)}catch(e){}};
+  const $=s=>document.querySelector(s),mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,'0')};
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>send({cmd:b.dataset.c}));
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>send({cmd:'orig',h:b.dataset.h}));
+  addEventListener('keydown',e=>{if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();send({cmd:'next'})}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();send({cmd:'prev'})}
+    else if(/^[1-9]$/.test(e.key))send({cmd:'act',n:+e.key-1});else if(e.key==="b"||e.key==="B")send({cmd:'black'});else if(e.key==="p"||e.key==="P")send({cmd:'pause'})});
+  let built=false;
+  function show(s){if(!built){$('#acts').innerHTML=s.acts.map((a,i)=>`<button data-a="${i}"><span>${i+1}　${a.name}</span><small>${mmss(a.sec)}</small></button>`).join('');
+      document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>send({cmd:'act',n:+b.dataset.a}));built=true}
+    const a=s.acts[s.act];$('#ttl').textContent=`第 ${s.act+1} 幕　${a.name}`;$('#beat').textContent=s.beat>=0?`步驟 ${s.beat+1} / ${a.beats}`:'';
+    $('#note').textContent=s.note;$('#nx').textContent=s.next?"下一幕："+s.next.slice(0,90)+"…":"";
+    const ta=s.timer.act[s.act]||0;$('#ta').textContent=mmss(ta);$('#ta').classList.toggle('over',ta>a.sec);$('#tb').textContent="/ "+mmss(a.sec);
+    $('#tt').textContent=mmss(s.timer.total);$('#tt').classList.toggle('over',s.timer.total>600);
+    document.querySelectorAll('[data-a]').forEach((b,i)=>b.classList.toggle('cur',i===s.act));
+    $('#st').textContent=[s.present?"發表模式":"自由捲動",s.paused?"暫停中":"",s.black?"黑幕中":"",s.frame?("原始畫面："+s.frame+(s.hash?" · "+s.hash:"")):""].filter(Boolean).join("　");}
+  if(bc)bc.onmessage=e=>{if(e.data&&e.data.state)show(e.data.state)};window.PRESENT_STATE=show;
+})();
+</script>
+</body>
+</html>

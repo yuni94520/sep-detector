@@ -1,0 +1,149 @@
+/* ======== 發表頁樣式 ======== */
+:root{
+  --pearl:#f4f2ec;--ink:#0c2a27;--ink2:#24504b;--gold:#7d5512;--gold2:#e8c987;
+  --fs:"Noto Serif TC","Songti TC","PMingLiU",serif;--fb:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--fm:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --c:var(--ink);--c2:var(--ink2);--cg:var(--gold);--shade:rgba(244,242,236,.0);--glow:0 0 30px rgba(244,242,236,.85),0 0 2px rgba(244,242,236,.9);
+  color-scheme:light}
+:root.ink-dark{--c:#eef7f3;--c2:#a9cbc4;--cg:var(--gold2);--glow:0 0 32px rgba(1,18,15,.9),0 1px 3px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9efea;color:var(--c);font-family:var(--fb);-webkit-font-smoothing:antialiased}
+body.nogl #stage{transition:background .6s}
+#scroll{width:1px;pointer-events:none}
+#stage{position:fixed;inset:0;overflow:hidden;background:#dfe9e4}
+#gl,#fg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{z-index:2;pointer-events:none}
+#fg{z-index:5;pointer-events:none;mix-blend-mode:screen}
+#frames{position:absolute;inset:0;z-index:1}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050c18;visibility:hidden;pointer-events:none;transform-origin:50% 50%;will-change:transform,filter}
+#frames iframe.on{visibility:visible}
+#frames.interact iframe.on{pointer-events:auto}
+#frames.interact~#gl{display:none}
+
+/* ---------- 文字層 ---------- */
+#tx,#lb{position:absolute;inset:0;pointer-events:none}
+#tx{z-index:4}#lb{z-index:3}
+.tx{position:absolute;opacity:0;visibility:hidden;will-change:transform,opacity;color:var(--c);text-shadow:var(--glow);transition:color .8s}
+.tx.on{visibility:visible}
+.tx h1,.tx h2{text-wrap:balance;font-family:var(--fs);font-weight:900;margin:0;letter-spacing:.02em;line-height:1.22}
+.tx h1{font-size:clamp(34px,4.9vw,98px)}
+.tx h2{font-size:clamp(26px,3.1vw,60px);font-weight:700}
+.tx p{font-size:clamp(17px,1.35vw,26px);line-height:1.7;margin:.6em 0 0;color:var(--c2)}
+.tx .kick{font:500 clamp(12px,.82vw,16px)/1 var(--fm);letter-spacing:.34em;text-transform:uppercase;color:var(--cg);margin:0 0 1.1em}
+.tx .kick::before{content:"";display:inline-block;width:2.4em;height:1px;background:currentColor;vertical-align:middle;margin-right:1em;opacity:.8}
+.tx .fine{font-size:clamp(14px,1vw,20px);line-height:1.65;color:var(--c2)}
+.tx .dim{opacity:.42}
+
+/* 第一幕：跨水面的標題（水上清晰、水下折射） */
+.t-hero{left:0;right:0;top:15vh;text-align:center;padding:0 6vw}
+.t-hero.second{top:13vh}
+.t-hero .wet{position:absolute;inset:0;padding:0 6vw;color:#d9f1ec;filter:url(#refract) blur(.5px);opacity:.85;transform:translateY(.12em) scaleY(1.03);text-shadow:0 0 18px rgba(0,40,36,.6)}
+.t-hero .wet .kick{color:#cfe9df}
+.t-final{left:0;right:0;top:20vh;text-align:center;padding:0 6vw}
+.t-final .wet{position:absolute;inset:0;padding:0 6vw;color:#d9f1ec;filter:url(#refract) blur(.5px);opacity:.8;text-shadow:0 0 18px rgba(0,40,36,.6)}
+.t-final h1{font-size:clamp(30px,4.2vw,84px)}
+.demo{display:inline-flex;align-items:center;gap:.7em;margin-top:2.6em;pointer-events:auto;font:500 clamp(16px,1.15vw,22px)/1 var(--fb);letter-spacing:.24em;color:var(--c);text-decoration:none;padding:.9em 0;border-bottom:1px solid currentColor}
+.demo span{transition:transform .3s}.demo:hover span{transform:translateX(6px)}
+.wet .demo{visibility:hidden}
+
+/* 卷宗式（左下／右側欄） */
+.t-dossier{left:7vw;bottom:13vh;max-width:min(46vw,860px)}
+.t-dossier.right{left:auto;right:7vw;text-align:right}
+.t-dossier h2{font-size:clamp(26px,2.7vw,54px)}
+/* 第二幕：左側欄標 */
+.t-colhead{left:7vw;top:16vh;max-width:36vw}
+.t-colnote{left:7vw;bottom:9vh;max-width:30vw}
+/* 第三幕：右側巨型數字 */
+.t-num{right:7vw;top:50%;margin-top:-12vh;text-align:right;max-width:48vw}
+.t-num b{display:block;font:500 clamp(64px,9vw,176px)/1 var(--fm);letter-spacing:-.02em;color:var(--c);font-variant-numeric:tabular-nums}
+.t-num b i{font:700 .28em var(--fs);font-style:normal;letter-spacing:.06em;margin-left:.2em;color:var(--c2)}
+.t-num span{display:block;margin-top:.9em;font-size:clamp(18px,1.45vw,28px);color:var(--c2)}
+.t-num.small{margin-top:-4vh;max-width:40vw}
+.t-num.small .fine{font-size:clamp(20px,1.6vw,32px);line-height:1.6;color:var(--c)}
+.t-num .kick{margin-bottom:2em}
+/* 第四幕：底部敘事 */
+.t-bottom{left:7vw;bottom:11vh;max-width:56vw}
+.t-chip{left:4vw;bottom:8vh;max-width:min(44vw,760px);padding:1.4em 0 1.2em 1.6em;border-left:2px solid var(--cg)}
+.t-chip b{display:block;font:700 clamp(24px,2.2vw,44px)/1.25 var(--fs)}
+.t-chip span{display:block;margin-top:.6em;font-size:clamp(16px,1.2vw,24px);line-height:1.6;color:var(--c2)}
+.t-chip::before{content:"";position:absolute;inset:-30% -40% -30% -20%;z-index:-1;background:radial-gradient(closest-side,rgba(2,16,14,.66),rgba(2,16,14,0))}
+/* 置中 */
+.t-center{left:0;right:0;top:34vh;text-align:center;padding:0 10vw}
+.t-center h1{font-size:clamp(44px,6.4vw,128px);letter-spacing:.18em}
+.t-left5{left:8vw;top:30vh;max-width:44vw}
+.t-left5 h1{font-size:clamp(44px,6vw,120px);letter-spacing:.16em}
+.t-left5.gold h1,.t-center.gold h1{color:var(--gold2);text-shadow:0 0 40px rgba(232,201,135,.45),0 2px 10px rgba(0,0,0,.6)}
+/* 第六幕：計數器（疊在原始漩渦上，左下角留給原始註記） */
+.t-counter{right:5vw;top:14vh;text-align:right;max-width:44vw}
+.t-counter b{display:block;font:500 clamp(70px,10vw,200px)/1 var(--fm);color:var(--c);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.t-counter b.mid{font:900 clamp(36px,4vw,80px)/1.2 var(--fs);letter-spacing:.04em}
+.t-counter>span{display:block;margin-top:.8em;font-size:clamp(18px,1.4vw,28px);line-height:1.6;color:var(--c2)}
+.t-counter::before{content:"";position:absolute;inset:-25% -10% -25% -30%;z-index:-1;background:radial-gradient(closest-side,rgba(2,10,20,.62),rgba(2,10,20,0))}
+/* 第七幕：科學展覽式標籤 */
+.t-exhibit{right:6vw;top:11vh;width:min(50vw,940px)}
+.t-exhibit h2{font-size:clamp(24px,2.3vw,46px)}
+.t-exhibit .verify{display:inline-block;margin:.9em 0 0;font:500 clamp(12px,.85vw,16px)/1.4 var(--fm);letter-spacing:.12em;color:#8a5a12;border-bottom:1px dashed currentColor}
+.t-exhibit .rows{margin-top:3.2vh;border-top:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.t-exhibit .row{display:grid;grid-template-columns:minmax(9em,30%) 1fr;gap:1.6em;align-items:baseline;padding:1.5vh 0;border-bottom:1px solid color-mix(in srgb,var(--c) 18%,transparent);opacity:0}
+.t-exhibit .row b{font:500 clamp(40px,4.1vw,82px)/1 var(--fm);font-variant-numeric:tabular-nums;white-space:nowrap}
+.t-exhibit .row b i{font:700 .4em var(--fs);font-style:normal;margin-left:.15em;color:var(--c2)}
+.t-exhibit .row span{display:block;font:700 clamp(16px,1.25vw,25px)/1.4 var(--fb)}
+.t-exhibit .row em{display:block;margin-top:.3em;font-style:normal;font-size:clamp(14px,1vw,20px);line-height:1.5;color:var(--c2)}
+.t-exhibit .row em::before{content:"不等於　";display:none}
+/* 第八幕 */
+.t-side{right:6vw;top:12vh;max-width:min(34vw,620px)}
+.t-side h2{font:500 clamp(40px,4.4vw,88px)/1 var(--fm);letter-spacing:.02em;color:var(--gold2);text-shadow:0 0 40px rgba(232,201,135,.4)}
+.t-quote{left:0;right:0;bottom:12vh;text-align:center;padding:0 8vw}
+.t-quote h1{font-size:clamp(34px,4.4vw,88px)}
+.gov{list-style:none;margin:2.2em 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.4em 0;font-size:clamp(15px,1.15vw,23px);color:var(--c2)}
+.gov li::after{content:"·";margin:0 .9em;opacity:.6}.gov li:last-child::after{display:none}
+.gov li.st{color:var(--cg)}
+/* 第九幕：隨蝠魟上升 */
+.t-rise{left:8vw;bottom:18vh;max-width:50vw}
+.t-rise .plan{display:inline-block;font:500 .42em/1 var(--fm);letter-spacing:.2em;padding:.5em .8em;margin-right:.8em;vertical-align:.4em;border:1px solid currentColor;color:var(--cg)}
+
+/* ---------- 3D 錨定標籤 ---------- */
+.lbl{position:absolute;left:0;top:0;opacity:0;white-space:nowrap;color:var(--c);text-shadow:var(--glow);will-change:transform}
+.lb-strata{padding-left:52px;margin-top:-.8em}
+.lb-strata::before{content:"";position:absolute;left:6px;top:.95em;width:38px;height:1px;background:currentColor;opacity:.7}
+.lb-strata::after{content:"";position:absolute;left:0;top:calc(.95em - 3px);width:7px;height:7px;border-radius:50%;background:var(--cg)}
+.lb-strata b{font:500 clamp(22px,1.9vw,38px)/1 var(--fm);font-variant-numeric:tabular-nums;margin-right:.6em}
+.lb-strata span{font-size:clamp(14px,1.05vw,21px);color:var(--c2)}
+.lb-esca{transform-origin:0 0}
+.lb-esca b{position:absolute;left:0;bottom:74px;transform:translateX(-50%);font:500 clamp(16px,1.2vw,24px)/1 var(--fm);letter-spacing:.18em;color:var(--gold2)}
+.lb-esca::before{content:"";position:absolute;left:0;bottom:22px;width:1px;height:44px;background:linear-gradient(var(--gold2),transparent)}
+
+/* ---------- 介面 ---------- */
+#ui{position:fixed;z-index:8;inset:0;pointer-events:none}
+#act{position:absolute;left:28px;top:24px;display:flex;align-items:baseline;gap:.5em;color:var(--c);text-shadow:var(--glow);font-family:var(--fm);transition:opacity .6s,color .8s}
+#act b{font-size:15px;font-weight:500;letter-spacing:.1em}#act span{font-size:12px;opacity:.6}#act em{font:500 14px var(--fb);font-style:normal;letter-spacing:.16em;margin-left:.8em}
+#bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+#bar i{position:absolute;inset:0;background:var(--cg);transform-origin:0 50%;transform:scaleX(0)}
+#keys{position:absolute;right:28px;top:22px;margin:0;font:400 12px var(--fm);letter-spacing:.08em;color:var(--c2);opacity:.75;text-shadow:var(--glow)}
+#pill{position:absolute;right:24px;bottom:22px;pointer-events:auto;font:500 13px var(--fb);letter-spacing:.08em;color:#e9f6f2;background:rgba(3,16,14,.55);border:1px solid rgba(233,246,242,.35);padding:.75em 1.2em;cursor:pointer;backdrop-filter:blur(6px)}
+#pill.warn{border-color:var(--gold2);color:var(--gold2)}
+#black{position:fixed;inset:0;z-index:20;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+#black.on{opacity:1;pointer-events:auto}
+#toast{position:fixed;z-index:21;left:50%;bottom:34px;transform:translate(-50%,10px);opacity:0;transition:.35s;font:500 14px var(--fb);letter-spacing:.06em;color:#eef7f3;background:rgba(3,18,16,.78);padding:.8em 1.3em;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+html.present #keys,html.present #bar{opacity:0}
+html.onframe #act,html.onframe #keys{opacity:0}
+html.present.idle,html.present.idle *{cursor:none}
+html.idle #keys{opacity:0;transition:opacity 1s}
+html.paused #act::after{content:"Ⅱ 暫停";margin-left:1em;font-size:12px;color:var(--cg)}
+body.leaving #stage{transition:filter .7s,opacity .7s;filter:brightness(1.6) saturate(.4);opacity:0}
+html:not(.ready) .tx{opacity:0!important}
+html.calm .tx{transition:none}
+
+/* ---------- 1280×720 與行動裝置 ---------- */
+@media (max-width:1400px){.t-exhibit{top:9vh}.t-exhibit .row{padding:1.1vh 0}}
+@media (max-width:760px){
+  .tx h1{font-size:clamp(26px,7.6vw,44px)}.tx h2{font-size:clamp(21px,5.6vw,32px)}.tx p{font-size:15px}
+  .t-dossier,.t-dossier.right,.t-colhead,.t-colnote,.t-bottom,.t-rise,.t-side{left:6vw;right:6vw;max-width:none;text-align:left}
+  .t-colhead{top:12vh}.t-side{top:auto;bottom:10vh}
+  .t-num{right:6vw;left:6vw;max-width:none;top:auto;bottom:10vh;margin-top:0}.t-num.small{margin-top:0}
+  .t-counter{left:6vw;right:6vw;max-width:none;top:10vh}
+  .t-exhibit{left:5vw;right:5vw;width:auto;top:8vh}.t-exhibit .row{grid-template-columns:6.2em 1fr;gap:.9em}.t-exhibit .row b{font-size:34px}
+  .t-chip{left:5vw;right:5vw;max-width:none}
+  .lb-strata span{display:none}
+  #keys{display:none}#act em{display:none}
+}

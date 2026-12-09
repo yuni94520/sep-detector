@@ -160,3 +160,6 @@ textarea{width:100%;min-height:110px;resize:vertical;box-sizing:border-box;backg
 body.cine #vig{opacity:1}
 @media (max-width:860px){#cine{left:14px;right:14px;gap:4px;flex-direction:column}#cine .cl,#cine .cr{max-width:100%;text-align:left}#cine .cs{display:none}#cine .ck{letter-spacing:.12em}#cine .ch{font-size:1rem}#cine .cn{font-size:1.6rem}#cine .cu{font-size:.66rem}#cine button{margin-top:6px;padding:4px 10px}}
 @media (prefers-reduced-motion:reduce){#cine.in .ck,#cine.in .ch,#cine.in .cs,#cine.in .cr{animation:none}}
+
+/* 網址連動外掛（js/link.js）：#hud=0 時面板淡出，版面不變 */
+body.linkClean .hud:not(#prov),body.linkClean #zoom{opacity:0!important;pointer-events:none!important;transition:opacity .6s}

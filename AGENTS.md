@@ -8,6 +8,7 @@
 
 ```
 index.html          分頁外框（兩個 iframe）：#tool → tool.html、#qcom → demo/ocean.html
+present.html        競賽發表頁（獨立入口）：粒子海洋生物九幕敘事，以網址 # 參數切換 demo/ocean.html；程式在 present/
 tool.html           必要性檢測工具（獨立單檔，讀 data/ 下的規格書資料）
 data/               工具用的規格書、術語橋接、已驗證案例
 demo/ocean.html     魚群動畫的 HTML 骨架（只有 DOM 與載入順序，9 KB）
@@ -37,6 +38,7 @@ tools/check.js      改完後的檢查
 | 10 | `js/cine.js` | 13 KB | 電影式字幕、土星換階段特效、經濟效益的天幕與衝擊波 |
 | 11 | `js/satdeco.js` | 11 KB | 土星頁外圍裝飾（外掛）：神殿星盤地面、副星盤、符文軌道環、浮空島、飛空艇、暗角。只畫在本體後方 |
 | 12 | `js/main.js` | 3 KB | 每幀進入點 `frame()` 與啟動順序 |
+| 13 | `js/link.js` | 2 KB | 網址連動（外掛，`window.LINK_OK`）：`#mode=…&phase=…&step=…&hud=0` 切分頁／步驟，給 `present.html` 用。沒有 # 參數時不做事 |
 
 ## 2. 要改什麼 → 只讀哪個檔
 

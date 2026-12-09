@@ -56,46 +56,52 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes*2.-1.;vec3 d=normalize(uF+uR*uv.x*uTan*
   float a=uAlpha;if(uIris.z>0.){float dd=length(gl_FragCoord.xy-uIris.xy);float rim=smoothstep(uIris.z-70.,uIris.z,dd);a*=rim;col+=vec3(.9,1.,.96)*smoothstep(uIris.z-90.,uIris.z-20.,dd)*(1.-smoothstep(uIris.z-20.,uIris.z+30.,dd))*.35;}
   gl_FragColor=vec4(col*a,a);}`;
 
+/* 粒子著色器。鯨（kind 1）：motion() 是由頭往尾傳的上下波（鯨的尾鰭上下拍）；swim() 讓鯨沿一條緩慢的水平環路真正前進、轉身，
+   頭永遠朝行進方向（app.js 的 swimJS() 與它相同，用來定位標籤）。著色器內只寫 ASCII 註解。 */
 const PT_VS=`precision highp float;
 attribute vec4 aFrom,aTo,aRnd;
-uniform mat4 uProj,uView,uMF,uMT;uniform float uKF,uKT,uMorph,uTime,uScale,uFocus,uDof,uSize,uAlpha,uTurb,uGauge,uSpot,uCamY,uFogK,uOcc;
-uniform vec3 uMouse,uColA,uColB,uColC,uFog;uniform float uMouseOn,uShade;
+uniform mat4 uProj,uView,uMF,uMT;uniform float uKF,uKT,uMorph,uTime,uScale,uFocus,uDof,uSize,uAlpha,uTurb,uSpot,uCamY,uFogK,uOcc;
+uniform vec3 uMouse,uColA,uColB,uColC,uFog;uniform float uMouseOn,uShade,uSwimA;
 varying vec4 vCol;varying float vSoft;
 vec2 rot(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 vec3 motion(vec3 p,float k,float g,float t){
   if(k<.5)return p;
-  if(k<1.5){float s=clamp((-p.x+6.)/12.,0.,1.);p.y+=sin(p.x*.42+t*1.0)*.42*s*s;p.z+=sin(p.x*.3+t*.5)*.1*s;
-    if(g>.3&&g<.34||g>.6&&g<.64)p.y+=sin(t*.7)*.12*max(0.,abs(p.z)-1.);p.y+=sin(t*.35)*.25;return p;}
+  if(k<1.5){
+    float s=clamp((-p.x+6.)/12.,0.,1.);float ph=t*1.55-p.x*.38;p.y+=sin(ph)*(.06+.62*s*s*s);
+    if(p.x<-5.6){float f=clamp((-p.x-5.6)/1.6,0.,1.);p.y+=cos(ph)*.55*f*(1.+abs(p.z)*.25);}
+    if(g>.3&&g<.34||g>.6&&g<.64)p.y+=sin(t*.8+1.)*.16*max(0.,abs(p.z)-1.);p.x+=sin(t*1.55)*.08;return p;}
   if(k<2.5){float pu=sin(t*1.5);float b=smoothstep(-.6,.6,p.y);float rs=1.+.10*pu*b-.04*pu*(1.-b);p.xz*=rs;p.y+=.16*pu*b;
     if(p.y<0.){float l=-p.y;p.x+=sin(l*.55-t*1.2)*.09*l;p.z+=cos(l*.5-t*1.05)*.08*l;}p.y+=sin(t*.4)*.4;return p;}
   if(k<3.5){float s=abs(p.z)/5.2;p.y+=sin(t*1.05-s*1.5)*1.25*pow(s,1.35);p.x+=sin(t*1.05-s*1.5-1.2)*.15*s;p.y+=sin(t*.5)*.2;return p;}
-  if(k<4.5){if(g>.75&&g<.85){float d=max(0.,abs(p.z)-1.5);float w=sin(t*.85);p.y+=w*d*.42;p.x+=cos(t*.85)*d*.22;}
-    if(g>.85&&g<.95)p.y+=sin(t*.85+1.)*.14*max(0.,abs(p.z)-1.1);if(g>.55&&g<.65||g>.99)p.y+=sin(t*.6)*.06;p.y+=sin(t*.43)*.18;return p;}
   if(k<5.5){float sp=.08+.05*fract(g*13.71);p.xz=rot(p.xz,-t*sp);p.y+=sin(t*.8+g*61.)*.32;return p;}
   if(k<6.5){p.xz=rot(p.xz,t*(.05+.012*p.y));return p;}
   if(k<7.5){p+=.45*vec3(sin(t*.3+g*20.+p.y),cos(t*.27+g*31.+p.z*.3),sin(t*.21+g*11.+p.x*.2));p.xz=rot(p.xz,t*.02);return p;}
-  if(k<8.5){p.z+=sin(t*1.5)*.28*max(0.,-p.x-1.3);if(g>.6)p.y+=sin(t*1.1)*.08*max(0.,p.x-.6);p.y+=sin(t*.5)*.12;return p;}
   if(k<9.5){float r=1.+.05*sin(t*.9+p.x*.5);p.yz*=r;p.y+=sin(t*.6+p.x*.3)*.15;return p;}
   if(k<10.5){p.y+=sin(t*.6)*.06;return p;}
   if(k<11.5){p.xy=rot(p.xy,-t*.12);return p;}
   p+=.6*vec3(sin(t*.2+g*40.),sin(t*.15+g*17.),cos(t*.18+g*23.));return p;}
-float lit(float k,vec3 p,float g){if(k>3.5&&k<4.5&&g<.5){float u=clamp((2.6-p.x)/5.2,0.,1.);return smoothstep(u-.02,u+.02,uGauge);}return 0.;}
-vec3 tint(float k,float g){if(k>3.5&&k<4.5&&g>.5&&g<.97)return mix(uColA,uColB,.3);if(k>4.5&&k<5.5){float h=fract(g*7.37);return mix(uColA,uColB,.25+.5*h);}return mix(uColA,uColB,smoothstep(.25,1.,g));}
+vec3 swim(vec3 p,float t){if(uSwimA<=0.)return p;float a=t*.085,A=uSwimA;
+  vec3 c=vec3(sin(a)*A,sin(a*2.)*.12*A,(cos(a)-1.)*.5*A);vec3 d=vec3(cos(a)*A,cos(a*2.)*.24*A,-sin(a)*.5*A);
+  float th=atan(d.y,length(d.xz)),ph=atan(-d.z,d.x);float roll=sin(a)*.12;
+  p.yz=vec2(p.y*cos(roll)-p.z*sin(roll),p.y*sin(roll)+p.z*cos(roll));
+  p.xy=vec2(p.x*cos(th)-p.y*sin(th),p.x*sin(th)+p.y*cos(th));p.xz=vec2(p.x*cos(ph)+p.z*sin(ph),-p.x*sin(ph)+p.z*cos(ph));return p+c;}
+vec3 tint(float k,float g){if(k>4.5&&k<5.5){float h=fract(g*7.37);return mix(uColA,uColB,.25+.5*h);}return mix(uColA,uColB,smoothstep(.25,1.,g));}
 vec3 curl(vec3 p){return vec3(sin(p.y*1.3+uTime*.3)+sin(p.z*.9),sin(p.z*1.1-uTime*.25)+sin(p.x*.8),sin(p.x*1.2+uTime*.2)+sin(p.y*.7));}
 void main(){float t=uTime;
-  vec3 lf=motion(aFrom.xyz,uKF,aFrom.w,t+aRnd.w*.0),lt=motion(aTo.xyz,uKT,aTo.w,t);
-  vec3 wf=(uMF*vec4(lf,1.)).xyz,wt=(uMT*vec4(lt,1.)).xyz;
+  vec3 lf=motion(aFrom.xyz,uKF,aFrom.w,t),lt=motion(aTo.xyz,uKT,aTo.w,t);
+  vec3 sf=uKF>.5&&uKF<1.5?swim(lf,t):lf,st=uKT>.5&&uKT<1.5?swim(lt,t):lt;
+  vec3 wf=(uMF*vec4(sf,1.)).xyz,wt=(uMT*vec4(st,1.)).xyz;
   float d0=aRnd.x*.42;float m=smoothstep(d0,d0+.58,uMorph);vec3 p=mix(wf,wt,m);float env=sin(3.14159*m);
   p+=env*(curl(p*.13+aRnd.w*3.)*1.6+vec3(1.4,.6,-.5))*uTurb;
   vec3 dm=p-uMouse;float dd=dot(dm,dm);p+=normalize(dm+1e-4)*uMouseOn*1.35*exp(-dd*.16);
   float g=mix(aFrom.w,aTo.w,m);float k=m<.5?uKF:uKT;
   vec3 col=mix(tint(uKF,aFrom.w),tint(uKT,aTo.w),m);
-  float L=mix(lit(uKF,aFrom.xyz,aFrom.w),lit(uKT,aTo.xyz,aTo.w),m);col=mix(col,uColC*.85,L);
+  float L=0.;
   float sh=mix(.55+.55*clamp(lf.y*.32+.5,0.,1.),.55+.55*clamp(lt.y*.32+.5,0.,1.),m);col*=mix(1.,sh,uShade);
-  float hi=step(.97,g)*(1.-step(4.5,k)*step(k,5.5));col=mix(col,(k>7.5&&k<8.5)?uColC*1.1:uColB*1.25+vec3(.1),hi*.8);
+  float hi=step(.97,g)*(1.-step(4.5,k)*step(k,5.5));col=mix(col,(k>.5&&k<1.5)?uColC*1.15:uColB*1.25+vec3(.1),hi*.85);
   vec4 mv=uView*vec4(p,1.);gl_Position=uProj*mv;float dz=max(-mv.z,.1);
   float blur=clamp(abs(dz-uFocus)/uFocus,0.,1.6)*uDof;
-  float sz=uSize*(.55+.9*aRnd.y)*(1.+hi*((k>7.5&&k<8.5)?.6:1.4)+.2*L);gl_PointSize=clamp(sz*uScale/dz*(1.+blur*2.6),1.,64.);
+  float sz=uSize*(.55+.9*aRnd.y)*(1.+hi*((k>.5&&k<1.5)?.9:1.4));gl_PointSize=clamp(sz*uScale/dz*(1.+blur*2.6),1.,64.);
   float a=uAlpha*(.45+.55*aRnd.z)/(1.+blur*blur*5.);a*=.82+.18*sin(t*2.1+aRnd.w*40.);a*=1.-uSpot*.78*(1.-hi);
   if(uCamY>0.&&p.y<0.){a*=.30*exp(p.y*.07);col=mix(col,vec3(.08,.32,.3),.55);}
   if(uCamY<0.&&p.y>.3)a*=.12;
@@ -156,7 +162,7 @@ function SeaGL(canvas,N,AMB){
         gl.uniformMatrix4fv(U.uProj,false,P);gl.uniformMatrix4fv(U.uView,false,L.m);gl.uniformMatrix4fv(U.uMF,false,S.mF);gl.uniformMatrix4fv(U.uMT,false,S.mT);
         gl.uniform1f(U.uKF,S.kF);gl.uniform1f(U.uKT,S.kT);gl.uniform1f(U.uMorph,S.morph);gl.uniform1f(U.uTime,S.time);gl.uniform1f(U.uScale,scale);
         gl.uniform1f(U.uFocus,S.focus);gl.uniform1f(U.uDof,S.dof);gl.uniform1f(U.uSize,S.size);gl.uniform1f(U.uAlpha,S.ptAlpha);gl.uniform1f(U.uTurb,S.turb);
-        gl.uniform1f(U.uGauge,S.gauge);gl.uniform1f(U.uSpot,S.spot);gl.uniform1f(U.uCamY,cam.pos[1]);gl.uniform1f(U.uFogK,S.fogK);gl.uniform1f(U.uOcc,S.occ);
+        gl.uniform1f(U.uSwimA,S.swimA);gl.uniform1f(U.uSpot,S.spot);gl.uniform1f(U.uCamY,cam.pos[1]);gl.uniform1f(U.uFogK,S.fogK);gl.uniform1f(U.uOcc,S.occ);
         gl.uniform3fv(U.uMouse,S.mouse);gl.uniform1f(U.uMouseOn,S.mouseOn);gl.uniform3fv(U.uColA,S.colA);gl.uniform3fv(U.uColB,S.colB);gl.uniform3fv(U.uColC,S.colC);gl.uniform3fv(U.uFog,S.fog);gl.uniform1f(U.uShade,S.shade);
         gl.drawArrays(gl.POINTS,0,N);clearAttrs()}
       return{view:L.m,proj:P}}}}

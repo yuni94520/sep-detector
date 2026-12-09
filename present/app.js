@@ -34,19 +34,27 @@ function shapeAt(T){const K=SHAPE_KEYS;let i=0;while(i<K.length-1&&K[i+1].t0<=T)
   if(T<=k.t1||k===n){const u=clamp((T-k.t0)/((k.t1-k.t0)||1));return{f:k,t:n,m:0,xF:lerpX(k.a,k.b,u),xT:n.a}}
   return{f:k,t:n,m:clamp((T-k.t1)/(n.t0-k.t1)),xF:k.b,xT:n.a}}
 /* 鏡頭：Catmull-Rom（依時間縮放切線）；第 5 欄 true 的鍵切線為 0（切場） */
-const HARD=new Set([14,15,16,17,23,24]);
+const isHard=j=>CAM[j]&&CAM[j][4]===true;
 function camAt(T){const K=CAM;if(T<=K[0][0])return{pos:K[0][1],look:K[0][2],fov:K[0][3]};if(T>=K[K.length-1][0]){const k=K[K.length-1];return{pos:k[1],look:k[2],fov:k[3]}}
   let i=0;while(T>=K[i+1][0])i++;const a=K[i],b=K[i+1],dt=b[0]-a[0],u=clamp((T-a[0])/dt);
   const H=(c)=>{const va=a[c],vb=b[c];const out=[];const arr=Array.isArray(va);const A=arr?va:[va],B=arr?vb:[vb];
     for(let d=0;d<A.length;d++){const ta=tg(i,c,d),tb=tg(i+1,c,d),h00=2*u*u*u-3*u*u+1,h10=u*u*u-2*u*u+u,h01=-2*u*u*u+3*u*u,h11=u*u*u-u*u;out.push(h00*A[d]+h10*dt*ta+h01*B[d]+h11*dt*tb)}return arr?out:out[0]};
   return{pos:H(1),look:H(2),fov:H(3)}}
-function tg(j,c,d){const K=CAM;if(HARD.has(j)||j<=0||j>=K.length-1)return 0;const p=K[j-1],n=K[j+1];const vp=Array.isArray(p[c])?p[c][d]:p[c],vn=Array.isArray(n[c])?n[c][d]:n[c];
-  if(HARD.has(j-1)&&HARD.has(j+1))return 0;return(vn-vp)/(n[0]-p[0])*.85}
+function tg(j,c,d){const K=CAM;if(isHard(j)||j<=0||j>=K.length-1)return 0;const p=K[j-1],n=K[j+1];const vp=Array.isArray(p[c])?p[c][d]:p[c],vn=Array.isArray(n[c])?n[c][d]:n[c];
+  if(isHard(j-1)&&isHard(j+1))return 0;return(vn-vp)/(n[0]-p[0])*.85}
 function palAt(T){let i=0;while(i<PALT.length-1&&PALT[i+1][0]<=T)i++;const a=PAL[PALT[i][1]],bk=PALT[Math.min(i+1,PALT.length-1)];const b=PAL[bk[1]];
   const u=bk[0]===PALT[i][0]?0:ss(clamp((T-PALT[i][0])/(bk[0]-PALT[i][0])));const o={};for(const k in a)o[k]=mix(a[k],b[k],u);return o}
 function fogJS(dp){const k=clamp(dp/48),c0=[.66,.86,.82],c1=[.19,.49,.46],c2=[.03,.14,.125],c3=[.008,.045,.04];const c=k<.3?mix(c0,c1,k/.3):k<.65?mix(c1,c2,(k-.3)/.35):mix(c2,c3,(k-.65)/.35);return c.map(v=>v*.92)}
 function actAt(T){let a=0;for(let i=0;i<ACTS.length;i++)if(T>=ACTS[i].start-1e-6)a=i;return a}
 const BEATS=[];ACTS.forEach((a,i)=>a.beats.forEach((b,j)=>BEATS.push({T:a.start+b,act:i,j})));
+
+/* 與 gl.js 的 swim() 相同：鯨沿水平環路前進、轉身（給標籤與虹膜孔定位用） */
+function swimJS(p,t,A){if(A<=0)return p.slice();const a=t*.085;const c=[Math.sin(a)*A,Math.sin(a*2)*.12*A,(Math.cos(a)-1)*.5*A],d=[Math.cos(a)*A,Math.cos(a*2)*.24*A,-Math.sin(a)*.5*A];
+  const th=Math.atan2(d[1],Math.hypot(d[0],d[2])),ph=Math.atan2(-d[2],d[0]),ro=Math.sin(a)*.12;let[x,y,z]=p;
+  [y,z]=[y*Math.cos(ro)-z*Math.sin(ro),y*Math.sin(ro)+z*Math.cos(ro)];[x,y]=[x*Math.cos(th)-y*Math.sin(th),x*Math.sin(th)+y*Math.cos(th)];[x,z]=[x*Math.cos(ph)+z*Math.sin(ph),-x*Math.sin(ph)+z*Math.cos(ph)];
+  return[x+c[0],y+c[1],z+c[2]]}
+function orbWorld(T){const key=SHAPE_KEYS.find(k=>k.s==="whaleLight");const x=T<=key.t1?lerpX(key.a,key.b,clamp((T-key.t0)/(key.t1-key.t0))):key.b;
+  return SEA_M.xf(modelOf(x),swimJS(SHAPE_INFO.ORB,ST.time,track(TR.swimA,T)))}
 
 /* ---------- 投影 ---------- */
 let VIEW=null,PROJ=null;
@@ -81,7 +89,7 @@ function updText(T,cam){const wl=waterlineY(cam.pos[1]);
     if(o.rows.length){const acts=ACTS[6];o.rows.forEach((r,i)=>{const b=acts.start+acts.beats[i]-.12;const rv=ss(clamp((T-b)/.25));r.style.opacity=rv.toFixed(3);r.style.transform=`translate3d(${(1-rv)*40}px,0,0)`})}}}
 function updLabels(T,S){for(const o of LBE){const d=o.d,v=fade(T,d.f,d.t,.2);if(v<=.001||!ST.glOK){o.el.style.opacity=0;continue}
     const key=SHAPE_KEYS.find(k=>k.s===d.key);const x=key.t1>=T?lerpX(key.a,key.b,clamp((T-key.t0)/(key.t1-key.t0))):key.b;
-    let p=d.world?[x.p[0]+d.pt[0]*x.s,x.p[1]+d.pt[1]*x.s,x.p[2]+d.pt[2]*x.s]:SEA_M.xf(modelOf(x),d.pt);if(d.key==="angler"){p[1]+=(Math.sin(ST.time*1.1)*.08*(SHAPE_INFO.ESCA[0]-.6)+Math.sin(ST.time*.5)*.12)*x.s}const s=project(p);if(!s){o.el.style.opacity=0;continue}
+    const p=d.swim?orbWorld(T):d.world?[x.p[0]+d.pt[0]*x.s,x.p[1]+d.pt[1]*x.s,x.p[2]+d.pt[2]*x.s]:SEA_M.xf(modelOf(x),d.pt);const s=project(p);if(!s){o.el.style.opacity=0;continue}
     o.el.style.opacity=v.toFixed(3);o.el.style.transform=`translate3d(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px,0)`}}
 
 /* ---------- iframe（原始動畫／工具） ---------- */
@@ -115,7 +123,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.pause
   const ptA=track(TR.ptAlpha,T),bgA=track(TR.bgAlpha,T),irisV=track(TR.iris,T);
   const fr=updFrames(T);
   /* 虹膜孔中心 */
-  let ic=stepTrack(IRIS_C,T),icx=.5,icy=.5;if(ic==="esca"){const key=SHAPE_KEYS.find(x=>x.s==="angler");const p=project(SEA_M.xf(modelOf(key.b),SHAPE_INFO.ESCA));if(p){icx=p[0]/innerWidth;icy=p[1]/innerHeight}}else{icx=ic[0];icy=ic[1]}
+  let ic=stepTrack(IRIS_C,T),icx=.5,icy=.5;if(ic==="orb"){const p=project(orbWorld(T));if(p){icx=clamp(p[0]/innerWidth,.05,.95);icy=clamp(p[1]/innerHeight,.05,.95)}}else{icx=ic[0];icy=ic[1]}
   const diag=Math.hypot(cv.width,cv.height);const iris=[icx*cv.width,(1-icy)*cv.height,irisV<=.001?0:irisV*diag*1.05+1];
   const glVisible=ptA>.002||(bgA>.002&&irisV<1);cv.style.visibility=glVisible?'visible':'hidden';
   if(ST.glOK&&glVisible){const g=ST.gl;g.setShapes(shape(sh.f.s),shape(sh.t.s));
@@ -125,7 +133,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.pause
     const focus=Math.hypot(cam.look[0]-cam.pos[0],cam.look[1]-cam.pos[1],cam.look[2]-cam.pos[2]);
     g.render({cam,time:ST.time,bgAlpha:bgA,iris,lite:ST.lite,ambAlpha:track(TR.amb,T)*(ST.calm?.5:1),ambTint:cam.pos[1]>-9?[.92,1,.97]:[.75,.95,.9],focus,
       ptAlpha:ptA*pal.al,shade:pal.shade,mF:modelOf(sh.xF),mT:modelOf(sh.xT),kF:sh.f.k,kT:sh.t.k,morph:sh.m,dof:track(TR.dof,T)*(ST.lite?.5:1),size:pal.size*(ST.lite?1.6:1)*(mob?1.15:1),
-      turb:ST.calm?0:track(TR.turb,T),gauge:track(TR.gauge,T),spot:track(TR.spot,T),fogK:pal.fogK,occ:pal.occ,mouse:mw,mouseOn,colA:pal.a,colB:pal.b,colC:pal.c,fog:fogJS(-cam.pos[1])})}
+      turb:ST.calm?0:track(TR.turb,T),swimA:track(TR.swimA,T),spot:track(TR.spot,T),fogK:pal.fogK,occ:pal.occ,mouse:mw,mouseOn,colA:pal.a,colB:pal.b,colC:pal.c,fog:fogJS(-cam.pos[1])})}
   if(!ST.glOK){const c=cam.pos[1]>0?[.95,.94,.9]:fogJS(-cam.pos[1]);const rgb=c.map(v=>Math.round(v*255)).join(',');$('#stage').style.background=`radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.18),transparent 60%),rgb(${rgb})`}
   /* 文字色：亮場景用墨綠，深場景與原始動畫上方用珍珠白 */
   const dp=-cam.pos[1];const dark=(fr&&irisV>=1)||(ptA>.5&&bgA<.5)||(cam.pos[1]<0&&dp>6.5);if(dark!==uiInkDark){document.documentElement.classList.toggle('ink-dark',dark);uiInkDark=dark}

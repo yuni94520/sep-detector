@@ -34,10 +34,16 @@ function whale(N){
       let x=edge?(r()<.5?xl:xl-c+.28*Math.exp(-((s/.13)**2))):xl-r()*c;return[x,.18*a*a+(r()-.5)*.07,s*2.7,edge?.62:.3]}],
     [.12,r=>{const side=r()<.5?-1:1,t=Math.pow(r(),.9),ch=.62*(1-t)+.14,w=r()-.5,edge=r()<.4;const bump=.05*Math.sin(t*38);
       const x=2.5-t*2.1+(edge?(w>0?.5:-.5)*ch:w*ch)+bump*(w>0?1:0),y=-.55-t*1.25+(r()-.5)*.05,z=side*(1.0+t*3.6);return[x,y,z,edge?.62:.32]}],
-    [.06,r=>{const u=.52+r()*.46,k=Math.round((r()-.5)*13),th=-PI/2+k*.11;const p=surf(u,th,1.015);return[...p,1]}],  // 腹褶
+    [.06,r=>{const u=.52+r()*.46,k=Math.round((r()-.5)*13),th=-PI/2+k*.11;const p=surf(u,th,1.015);return[...p,.96]}],  // 腹褶
     [.025,r=>{const u=.31+r()*.08,th=PI/2+(r()-.5)*.35,p=surf(u,th,1);p[1]+=.25*Math.sin((u-.31)/.08*PI)*r();return[...p,.6]}],
     [.035,r=>{const u=.6+r()*.38,p=surf(u,PI/2+(r()-.5)*.5,1.01);return[...p,.45*(r()<.3?1:0)]}],  // 頭頂瘤突
-    [.004,r=>{const s=r()<.5?-1:1,u=.87;const p=surf(u,s>0?.05:PI-.05,1.02);return[p[0]+(r()-.5)*.08,p[1]-.12+(r()-.5)*.08,p[2],1]}]])}
+    [.004,r=>{const s=r()<.5?-1:1,u=.87;const p=surf(u,s>0?.05:PI-.05,1.02);return[p[0]+(r()-.5)*.08,p[1]-.12+(r()-.5)*.08,p[2],.96]}]])}
+
+/* ---------- 鯨與一點光（第八幕：EP2774375）：鯨追著前方的金色光點游動 ---------- */
+const ORB=[7.4,.35,0];
+function whaleLight(N){const nb=Math.floor(N*.95),w=whale(nb),out=new Float32Array(N*4);out.set(w);const r=rng(144);
+  for(let i=nb;i<N;i++){const th=r()*TAU,ph=Math.acos(2*r()-1),R=.2*Math.cbrt(r())*(r()<.15?2.4:1);out.set([ORB[0]+R*Math.sin(ph)*Math.cos(th),ORB[1]+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th),1],i*4)}
+  shuffle(out,N,r);return out}
 
 /* ---------- 水母（實驗展示用的大型透明水母） ---------- */
 function jelly(N){
@@ -66,24 +72,6 @@ function manta(N){
     [.07,r=>{const t=r();return[-1.7-t*4.4,.05+(r()-.5)*.03,(r()-.5)*.05*(1-t),.45]}],
     [.05,r=>{const k=Math.floor(r()*5),side=r()<.5?-1:1;return[.75-k*.22,-.22,side*(.55+r()*.42),.9]}],
     [.01,r=>{const side=r()<.5?-1:1;return[1.48+(r()-.5)*.08,.15,side*.86,1]}]])}
-
-/* ---------- 綠蠵龜（背甲盾片會隨工時累積亮起） ---------- */
-function turtle(N){
-  const a=2.6,c=2.05,h=1.05;
-  const dome=(x,z)=>{const q=1-(x/a)**2-(z/c)**2;return q<=0?0:h*Math.pow(q,.62)};
-  const shell=(r)=>{for(;;){const x=(r()*2-1)*a,z=(r()*2-1)*c;if((x/a)**2+(z/c)**2<=1)return[x,z]}};
-  const onLine=(x,z)=>{const az=Math.abs(z);if(az<.72&&[-1.75,-.85,.05,.95,1.85].some(v=>Math.abs(x-v)<.04))return true;if(Math.abs(az-.72)<.04&&Math.abs(x)<2.1)return true;
-    if(az>.72&&[-1.35,-.3,.78].some(v=>Math.abs(x-v-.12*(az-.72))<.04))return true;return(x/a)**2+(z/c)**2>.86};
-  return build(N,44,[
-    [.46,r=>{const[x,z]=shell(r),ln=onLine(x,z);return[x,dome(x,z)+(r()-.5)*.03,z,ln?.45:.2]}],
-    [.12,r=>{let x,z;for(;;){x=(r()*2-1)*a;z=(r()*2-1)*c;if(onLine(x,z)&&(x/a)**2+(z/c)**2<=1)break}return[x,dome(x,z)+.02,z,.45]}],
-    [.07,r=>{const[x,z]=shell(r);return[x*.86,-.28,z*.82,.2]}],
-    [.07,r=>{const th=r()*TAU,ph=Math.acos(2*r()-1);return[3.0+.62*Math.sin(ph)*Math.cos(th),.05+.42*Math.cos(ph),.46*Math.sin(ph)*Math.sin(th),.6]}],
-    [.03,r=>{const t=r();return[2.3+t*.6,(r()-.5)*.5*(1-t*.3)+.0,(r()-.5)*.6,.6]}],
-    [.19,r=>{const side=r()<.5?-1:1,t=Math.pow(r(),.9),ch=.85*(1-t)+.18,w=r()-.5,edge=r()<.35;
-      return[1.25-t*1.55+(edge?Math.sign(w)*.5:w)*ch,-.08-t*.18+(r()-.5)*.05,side*(1.55+t*3.0),.8]}],
-    [.05,r=>{const side=r()<.5?-1:1,t=r(),w=r()-.5;return[-1.9-t*.55+w*.45*(1-t),-.12,side*(1.2+t*.95),.9]}],
-    [.004,r=>{const side=r()<.5?-1:1;return[3.32+(r()-.5)*.05,.2,side*.33,1]}]])}
 
 /* ---------- 魚群（環形洄游的群體） ---------- */
 function school(N){
@@ -134,23 +122,6 @@ function cloud(N){
     [.62,r=>{const c=cl[Math.floor(r()*cl.length)];return[c[0]+gauss(r)*c[3],c[1]+gauss(r)*c[3]*.6,c[2]+gauss(r)*c[3],.2+.3*r()]}],
     [.38,r=>{const th=r()*TAU,ph=Math.acos(2*r()-1),R=13*Math.cbrt(r());return[R*Math.sin(ph)*Math.cos(th),R*Math.cos(ph)*.55,R*Math.sin(ph)*Math.sin(th),.1+.2*r()]}]])}
 
-/* ---------- 鮟鱇魚（深海裡唯一的光：EP2774375） ---------- */
-const ESCA=[3.55,1.55,0];
-function angler(N){
-  const a=2.2,b=1.65,c=1.3;
-  const body=(r,k)=>{for(;;){const th=r()*TAU,ph=Math.acos(2*r()-1);let x=a*Math.sin(ph)*Math.cos(th),y=b*Math.cos(ph),z=c*Math.sin(ph)*Math.sin(th);
-    if(x>.9&&y<.15&&y>-.75+(x-.9)*.15)continue;/* 張開的口 */x*=k;y*=k;z*=k;if(x<0)y*=1-(-x/a)*.25;return[x,y,z]}};
-  const lure=t=>{const p0=[.7,1.6,0],p1=[2.4,3.1,0],p2=ESCA;const q=1-t;return[q*q*p0[0]+2*q*t*p1[0]+t*t*p2[0],q*q*p0[1]+2*q*t*p1[1]+t*t*p2[1],0]};
-  return build(N,111,[
-    [.50,r=>[...body(r,1),.15+.08*r()]],
-    [.06,r=>[...body(r,.7+.25*r()),.05]],
-    [.08,r=>{const x=.9+r()*1.3,side=r()<.5?-1:1,th=r()*PI;const top=r()<.5;return[x,top?.15+.05*Math.sin(x*14):-.75+(x-.9)*.15,(r()-.5)*2*c*Math.sqrt(1-((x)/a)**2)*.9,.5]}],
-    [.12,r=>{const t=r(),fan=(r()-.5)*1.5*t,edge=r()<.3;return[-2.1-t*1.4,fan*(edge?1:r()),(r()-.5)*.08,edge?.55:.35]}],
-    [.06,r=>{const side=r()<.5?-1:1,t=r(),f=(r()-.5)*t;return[-.2-t*.8,-.6+f,side*(1.25+t*.5),.35]}],
-    [.05,r=>{const t=r(),p=lure(t);return[p[0]+(r()-.5)*.03,p[1]+(r()-.5)*.03,(r()-.5)*.03,.62]}],
-    [.07,r=>{const th=r()*TAU,ph=Math.acos(2*r()-1),R=.15*Math.cbrt(r());return[ESCA[0]+R*Math.sin(ph)*Math.cos(th),ESCA[1]+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th),1]}],
-    [.01,r=>{const side=r()<.5?-1:1;return[1.3+(r()-.5)*.1,.75,side*.95,.7]}]])}
-
 /* ---------- 鸚鵡螺（金色螺旋 → 土星環儀） ---------- */
 function nautilus(N){
   const B=.19,A=.32,T0=-1.2,T1=3.25*PI;
@@ -165,6 +136,6 @@ function nautilus(N){
 /* ---------- 散開的海雪（過場用） ---------- */
 function snow(N){return build(N,133,[[1,r=>[gauss(r)*9,gauss(r)*6,gauss(r)*9,.1+.25*r()]]])}
 
-window.SHAPES={whale,jelly,manta,turtle,school,net,laptop,strata,cloud,angler,nautilus,snow};
-window.SHAPE_INFO={STRATA,STRATA_Y,STRATA_R,ESCA};
+window.SHAPES={whale,whaleLight,jelly,manta,school,net,laptop,strata,cloud,nautilus,snow};
+window.SHAPE_INFO={STRATA,STRATA_Y,STRATA_R,ORB};
 })();

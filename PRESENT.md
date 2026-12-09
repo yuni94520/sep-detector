@@ -1,13 +1,13 @@
 # 競賽發表頁 present.html 操作與部署說明
 
-`present.html` 是給「公務機關 AI 卓越應用競賽」用的獨立展示入口：粒子組成的海洋生物帶出九幕敘事，到第四至六幕時無縫接進原始魚群動畫（撒網 vs 燈塔 → 土星錨點 → 池子漩渦），第八幕接進原始 SEP 必要性檢測工具。原本的 `index.html`、`tool.html`、`demo/ocean.html` 都照舊可用，畫面不變。
+`present.html` 是給「公務機關 AI 卓越應用競賽」用的獨立展示入口：粒子組成的海洋生物帶出九幕敘事，第三至六幕無縫接進原始魚群動畫（四大洋全景 AVC→HEVC→VVC，年份隨捲動前進 → 撒網 vs 燈塔 → 土星錨點 → 池子漩渦），第八幕接進原始 SEP 必要性檢測工具。原本的 `index.html`、`tool.html`、`demo/ocean.html` 都照舊可用，畫面不變。
 
 ## 檔案
 
 | 檔案 | 內容 |
 |---|---|
 | `present.html` | 發表頁骨架（載入順序：`demo/data/constants.js` → `present/*.js`） |
-| `present/shapes.js` | 粒子造型：筆電、座頭鯨、沉積層、海龜、魚群、拖網、鸚鵡螺、水母、資料雲、鮟鱇魚、鬼蝠魟（程式生成的 3D 點雲，不用外部模型檔） |
+| `present/shapes.js` | 粒子造型：筆電、座頭鯨（會真的游動、轉身）、沉積層、魚群、拖網、鸚鵡螺、水母、資料雲、鯨與一點光、鬼蝠魟（程式生成的 3D 點雲，不用外部模型檔） |
 | `present/gl.js` | WebGL 繪製：水面與水下光線（反射、折射、Snell 窗、光束）、粒子變形、海雪與氣泡 |
 | `present/acts.js` | **九幕腳本**：時間軸、鏡頭、文字、講稿、可調設定 `PRESENT_CFG` |
 | `present/app.js` | 捲動、發表模式按鍵、iframe 接手、講者視窗同步 |

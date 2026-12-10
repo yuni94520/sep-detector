@@ -37,8 +37,9 @@ tools/check.js      改完後的檢查
 | 9 | `js/eco.js` | 10 KB | 「經濟效益」頁的魚與面板 |
 | 10 | `js/cine.js` | 13 KB | 電影式字幕、土星換階段特效、經濟效益的天幕與衝擊波 |
 | 11 | `js/satdeco.js` | 11 KB | 土星頁外圍裝飾（外掛）：神殿星盤地面、副星盤、符文軌道環、浮空島、飛空艇、暗角。只畫在本體後方 |
-| 12 | `js/main.js` | 3 KB | 每幀進入點 `frame()` 與啟動順序 |
-| 13 | `js/link.js` | 2 KB | 網址連動（外掛，`window.LINK_OK`）：`#mode=…&phase=…&step=…&hud=0` 切分頁／步驟，給 `present.html` 用。沒有 # 參數時不做事 |
+| 12 | `js/warp.js` | 6 KB | 換場動效（外掛，`window.WARP_OK`）：切分頁時舊畫面快照衝出、新畫面推軌／甩鏡／升降／翻滾進場、光軌、衝擊環、面板交錯進場。由 `setMode()` 開頭呼叫，參數在 `WARP` |
+| 13 | `js/main.js` | 3 KB | 每幀進入點 `frame()` 與啟動順序 |
+| 14 | `js/link.js` | 2 KB | 網址連動（外掛，`window.LINK_OK`）：`#mode=…&phase=…&step=…&hud=0` 切分頁／步驟，給 `present.html` 用。沒有 # 參數時不做事 |
 
 ## 2. 要改什麼 → 只讀哪個檔
 
@@ -79,6 +80,7 @@ tools/check.js      改完後的檢查
 
 **可拔除的模組**
 - `cine.js` 是外掛：別的檔呼叫它之前都先檢查 `window.CINE_OK`。拿掉 `cine.js` 那一行 `<script>`，頁面仍須正常運作。新增外掛照這個做法。
+- `warp.js` 同為外掛（`window.WARP_OK`）：只在換分頁時動作，結束後畫面與原本完全相同；光軌只用白／銀色。
 - `satdeco.js` 同為外掛（`window.SATDECO_OK`）：土星頁的魚群、行星、金色細環、直立環儀是「本體」，外圍裝飾只能畫在本體後方，不可蓋住本體。
 
 **亂數**

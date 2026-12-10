@@ -163,3 +163,10 @@ body.cine #vig{opacity:1}
 
 /* 網址連動外掛（js/link.js）：#hud=0 時面板淡出，版面不變 */
 body.linkClean .hud:not(#prov),body.linkClean #zoom{opacity:0!important;pointer-events:none!important;transition:opacity .6s}
+
+/* 換場動效外掛（js/warp.js）：舊畫面快照、光軌、衝擊環。只用白／銀色，不用資料色 */
+#warpSnap{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;transform-origin:50% 50%}
+#warpTrails{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#warpTrails path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0}
+#warpRing{position:fixed;left:50%;top:50%;width:90vmax;height:90vmax;margin:-45vmax 0 0 -45vmax;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,transparent 93%,rgba(255,255,255,.5) 95.5%,transparent 98%)}
+#warpLine{position:fixed;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:scaleX(0);opacity:0;pointer-events:none}

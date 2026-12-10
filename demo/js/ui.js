@@ -6,7 +6,7 @@ PHASES.forEach((p,i)=>{const b=document.createElement('button');b.type='button';
 function setPhase(i,auto){const prev=phase;phase=i;if(window.CINE_OK&&mode==="saturn"){cineSat(i,prev);}[...phBox.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));document.getElementById('phaseNote').textContent=PHASES[i][3]}
 setPhase(4);
 document.getElementById('armKeys').innerHTML=ARMS.map(([k,l,c])=>`<div class="key"><i style="background:${ARM_COL[k]}"></i><span>${k} ${l}</span><em>~${c.toLocaleString()}</em></div>`).join('');
-function setMode(m){mode=m;if(typeof CAM!=='undefined'){camReset();CAM.s=1;CAM.x=CAM.y=0}const zm=document.getElementById('zoom');if(zm)zm.hidden=m==="eco";document.getElementById('mEco').setAttribute('aria-pressed',m==="eco");document.getElementById('eco').hidden=m!=="eco";
+function setMode(m){if(window.WARP_OK)warpMode(m,mode);mode=m;if(typeof CAM!=='undefined'){camReset();CAM.s=1;CAM.x=CAM.y=0}const zm=document.getElementById('zoom');if(zm)zm.hidden=m==="eco";document.getElementById('mEco').setAttribute('aria-pressed',m==="eco");document.getElementById('eco').hidden=m!=="eco";
   document.getElementById('desk').hidden=m==="eco";document.getElementById('prov').textContent=m==="ocean"?"池內申請年依期末報告到期結構回推（到期＝申請＋20 年，中間年份內插）；高通依合併去重儀表板；H.264 為示意；2027 年後為推演。":m==="eco"?"母數依期末報告；單件 US$10,000 依 TCL v. Ericsson 判決 p.30（Via Licensing）。魚為示意個體。":"模擬個體依簡報統計分布生成，非真實專利清單；匯入家族清單後可換成真實魚群。";
   document.getElementById('mOcean').setAttribute('aria-pressed',m==="ocean");document.getElementById('mVortex').setAttribute('aria-pressed',m==="vortex");document.getElementById('mSaturn').setAttribute('aria-pressed',m==="saturn");
   document.getElementById('mNet').setAttribute('aria-pressed',m==="net");document.getElementById('deskNet').hidden=m!=="net";

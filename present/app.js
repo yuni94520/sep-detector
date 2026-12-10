@@ -116,7 +116,7 @@ function drawFg(cam,a,dark){const w=fg.width,h=fg.height;fgx.clearRect(0,0,w,h);
 /* ---------- 每幀 ---------- */
 let last=performance.now(),uiAct=-1,uiInkDark=null,lastFrame=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.paused)ST.time+=dt*(ST.calm?.5:1);
-  const k=ST.calm?14:ST.present?3.2:4.2;ST.T+=(ST.want-ST.T)*(1-Math.exp(-dt*k));if(Math.abs(ST.want-ST.T)<1e-4)ST.T=ST.want;const T=ST.T;
+  const k=ST.calm?14:ST.present?2.2:2.8;   /* 捲動跟隨的慣性：數字越小越滑順、越慢跟上 */ST.T+=(ST.want-ST.T)*(1-Math.exp(-dt*k));if(Math.abs(ST.want-ST.T)<1e-4)ST.T=ST.want;const T=ST.T;
   const cam=camAt(T);{const asp=innerWidth/innerHeight;if(asp<1.5)cam.fov=Math.min(100,cam.fov*Math.pow(1.6/asp,.62))}if(!ST.calm&&!ST.paused){cam.pos=cam.pos.map((v,i)=>v+Math.sin(ST.time*(.21+i*.07)+i*2)*.12)}
   viewProj(cam);
   const sh=shapeAt(T),pal=palAt(T);
@@ -153,7 +153,7 @@ function setLite(v){ST.lite=v;makeGL();resize();toast(v?'低效能模式：粒�
 /* ---------- 導覽（捲動、發表模式、按鍵） ---------- */
 let tween=null,progScroll=false;
 addEventListener('scroll',()=>{if(progScroll)return;if(!ST.present){ST.want=clamp(scrollY/innerHeight,0,TOTAL);tween=null}},{passive:true});
-function goT(T,dur){T=clamp(T,0,TOTAL);const from=ST.want;dur=dur??clamp(Math.abs(T-from)*.9,.7,2.6);tween={from,to:T,t0:performance.now(),dur:dur*1000*(ST.calm?.5:1)}}
+function goT(T,dur){T=clamp(T,0,TOTAL);const from=ST.want;dur=dur??clamp(Math.abs(T-from)*1.05,1.4,4.2);   /* 發表模式每一步的轉場秒數 */tween={from,to:T,t0:performance.now(),dur:dur*1000*(ST.calm?.5:1)}}
 (function tw(now){if(tween){const u=clamp((now-tween.t0)/tween.dur);ST.want=lerp(tween.from,tween.to,1-Math.pow(1-u,3));progScroll=true;scrollTo(0,ST.want*innerHeight);requestAnimationFrame(()=>progScroll=false);if(u>=1)tween=null}requestAnimationFrame(tw)})(performance.now());
 function beatIdx(){const T=tween?tween.to:ST.want;let i=-1;BEATS.forEach((b,j)=>{if(b.T<=T+.02)i=j});return i}
 function next(){const T=tween?tween.to:ST.want;const nb=BEATS.find(b=>b.T>T+.02);if(nb)goT(nb.T);else if(ST.T>=TOTAL-1.2)toDemo()}

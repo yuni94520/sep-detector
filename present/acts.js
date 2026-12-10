@@ -27,8 +27,11 @@ const ACTS=[
  {id:7,name:"數字背後的證據",sec:65,len:5.5, beats:[.75,1.5,2.25,3,3.75,4.5]},
  {id:8,name:"由人判斷",sec:80,len:6.5, beats:[.4,1.55,2.75,3.6,4.35,5.45]},
  {id:9,name:"公共價值",sec:60,len:5.5, beats:[.6,1.55,2.3,3.95,4.85]}];
+/* 節奏：SLOW 把每一幕的捲動距離與所有轉場一起拉長（1＝原速，1.6＝慢 60%，動物停留更久）。只改這一個數字即可整體調速 */
+const SLOW=window.PRESENT_SLOW||1.6;
+ACTS.forEach(a=>{a.len*=SLOW;a.beats=a.beats.map(b=>b*SLOW)});
 let acc=0;ACTS.forEach(a=>{a.start=acc;acc+=a.len});const TOTAL=acc;
-const G=(act,t)=>ACTS[act-1].start+t;
+const G=(act,t)=>ACTS[act-1].start+t*SLOW;
 
 /* ---- 粒子造型時間軸：t0＝成形、t1＝開始離開；兩鍵之間是變形 ----
    kind：0 靜止 1 鯨 2 水母 3 蝠魟 4 海龜 5 魚群 6 沉積層 7 資料雲 8 鮟鱇 9 拖網 10 筆電 11 鸚鵡螺 12 海雪 */

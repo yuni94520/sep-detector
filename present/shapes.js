@@ -23,7 +23,7 @@ function shuffle(a,N,r){for(let i=N-1;i>0;i--){const j=Math.floor(r()*(i+1));for
 function pickU(r,f,fmax){for(let n=0;n<40;n++){const u=r();if(r()*fmax<=f(u))return u}return r()}
 
 /* ---------- 座頭鯨 ---------- */
-function whale(N){
+function whaleProc(N){
   const L=12,R0=1.6;
   const rad=u=>{const s=Math.pow(cl(u,0,1),.82);return R0*Math.pow(Math.sin(PI*s),.62)*(1-.16*u)+.16*(1-u)+.05};
   const surf=(u,th,k)=>{const x=-L/2+u*L,r=rad(u)*k;let y=Math.sin(th)*r*.86,z=Math.cos(th)*r;if(y<0)y*=.92;if(u>.78&&y>0)y*=1-(u-.78)*1.6;return[x,y-(u>.7?(u-.7)*.5:0),z]};
@@ -39,14 +39,37 @@ function whale(N){
     [.035,r=>{const u=.6+r()*.38,p=surf(u,PI/2+(r()-.5)*.5,1.01);return[...p,.45*(r()<.3?1:0)]}],  // 頭頂瘤突
     [.004,r=>{const s=r()<.5?-1:1,u=.87;const p=surf(u,s>0?.05:PI-.05,1.02);return[p[0]+(r()-.5)*.08,p[1]-.12+(r()-.5)*.08,p[2],.96]}]])}
 
-/* ---------- 鯨與一點光（第八幕：EP2774375）：鯨追著前方的金色光點游動 ---------- */
-const ORB=[7.4,.35,0];
-function whaleLight(N){const nb=Math.floor(N*.95),w=whale(nb),out=new Float32Array(N*4);out.set(w);const r=rng(144);
+/* ---------- 由圖片產生的形狀（present/assets/shapes.js，tools/present_shapes.py 產生） ----------
+   亮度越高粒子越密、輪廓與細紋再加權，厚度由輪廓鼓起（或 Gemini 深度圖）而來；正反兩面＋少量體內點。
+   圖中頭朝右 → 物件座標 +x；o.len＝世界長度，o.thick＝厚度倍率，o.origin＝y=0 的位置（"rim" 水母傘緣、數字為由上往下比例）。 */
+const IMG=window.IMG_SHAPES||{},IMGC={};
+function imgData(name){if(IMGC[name])return IMGC[name];const d=IMG[name];if(!d)return null;
+  const dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+  return IMGC[name]=Object.assign({},d,{L:dec(d.lum),D:dec(d.dep)})}
+function imgShape(name,N,o,seed){const d=imgData(name);if(!d)return null;const{w,h,L,D}=d,r=rng(seed||7);
+  const n=w*h,cdf=new Float64Array(n);let acc=0;
+  for(let i=0;i<n;i++){const l=L[i]/255;let wt=0;if(l>0){const x=i%w,y=(i/w)|0;
+      const nb=(x>0?L[i-1]:0)+(x<w-1?L[i+1]:0)+(y>0?L[i-w]:0)+(y<h-1?L[i+w]:0);
+      const edge=(x>0&&!L[i-1])||(x<w-1&&!L[i+1])||(y>0&&!L[i-w])||(y<h-1&&!L[i+w]);
+      wt=.12+Math.pow(l,1.6)+Math.min(1.2,Math.abs(4*L[i]-nb)/255*2.2)+(edge?(o.edge??.9):0)}
+    acc+=wt;cdf[i]=acc}
+  const sc=o.len/w,oy=o.origin==="rim"?d.rim:(o.origin??.5),zk=d.dmax*sc*(o.thick??1),out=new Float32Array(N*4);
+  for(let k=0;k<N;k++){const t=r()*acc;let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(cdf[m]<t)lo=m+1;else hi=m}
+    const i=lo,x=(i%w+r())/w,y=(((i/w)|0)+r())/h,dep=D[i]/255,inner=r()<.12;
+    const z=(r()<.5?-1:1)*dep*(inner?r():1)*zk;const l=L[i]/255;
+    out.set([(x-.5)*o.len,(oy-y)*h*sc,z,Math.min(.93,.06+.9*Math.pow(l,1.15))],k*4)}
+  return out}
+const IMGOPT={whale:{len:12,thick:.9},dolphin:{len:9,thick:.9},whaleshark:{len:12,thick:.85},polarbear:{len:9,thick:.8},jelly:{len:6.8,thick:.55,origin:"rim",edge:.6},laptop:{len:6.6,thick:.12,edge:1.2}};
+function fromImg(name,N,fallback,seed){const s=imgShape(name,N,IMGOPT[name],seed);return s||fallback(N)}
+
+/* ---------- 鯨鯊與一點光（第八幕：EP2774375）：鯨鯊追著前方的金色光點游動 ---------- */
+const SH=imgData("whaleshark"),ORB=SH?[12/2+1.3,(.5-SH.headY)*SH.h*(12/SH.w),0]:[7.4,.35,0];
+function whaleLight(N){const nb=Math.floor(N*.95),w=fromImg("whaleshark",nb,whaleProc,151),out=new Float32Array(N*4);out.set(w);const r=rng(144);
   for(let i=nb;i<N;i++){const th=r()*TAU,ph=Math.acos(2*r()-1),R=.2*Math.cbrt(r())*(r()<.15?2.4:1);out.set([ORB[0]+R*Math.sin(ph)*Math.cos(th),ORB[1]+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th),1],i*4)}
   shuffle(out,N,r);return out}
 
 /* ---------- 水母（實驗展示用的大型透明水母） ---------- */
-function jelly(N){
+function jellyProc(N){
   const R=2.6;
   const bell=(rho,ph,k)=>{let r=R*rho*(1+.055*Math.sin(16*ph)*Math.pow(rho,6));let y=1.7*(1-Math.pow(rho,2.1))-.3*Math.pow(rho,9);return[Math.cos(ph)*r*k,y*k-(1-k)*.25,Math.sin(ph)*r*k]};
   return build(N,22,[
@@ -58,20 +81,6 @@ function jelly(N){
       return[Math.cos(base)*(.45+t*.4)+sw+fr*.4,y,Math.sin(base)*(.45+t*.4)+fr,.5]}],
     [.25,r=>{const k=Math.floor(r()*28),ph=k*TAU/28,t=Math.pow(r(),.85),len=6+2.5*((k*7)%5)/5;const y=-.25-t*len,c=.18*Math.sin(t*9+k)*t*2;
       return[Math.cos(ph)*R*(1-.12*t)+c,y,Math.sin(ph)*R*(1-.12*t)+.18*Math.cos(t*8+k)*t*2,.36]}]])}
-
-/* ---------- 鬼蝠魟 ---------- */
-function manta(N){
-  const S=5.2;
-  const le=s=>1.6-2.3*Math.pow(s,1.25),ch=s=>3.0*Math.pow(1-s,.8)+.06;
-  const thick=(s,f)=>.5*Math.pow(1-s,1.6)*Math.sin(PI*cl(f,0,1))+.02;
-  return build(N,33,[
-    [.30,r=>{const s=Math.pow(r(),1.15),side=r()<.5?-1:1,f=r(),x=le(s)-f*ch(s);return[x,thick(s,f)*.5+.12*(1-s),side*s*S,.16]}],
-    [.20,r=>{const s=Math.pow(r(),1.15),side=r()<.5?-1:1,f=r(),x=le(s)-f*ch(s);const pale=(s<.55&&f>.15&&f<.75)?.42:.12;return[x,-thick(s,f)*.5+.12*(1-s),side*s*S,pale]}],
-    [.20,r=>{const s=r(),side=r()<.5?-1:1,lead=r()<.55;const x=lead?le(s):le(s)-ch(s);return[x,.12*(1-s)+(r()-.5)*.03,side*s*S,.7]}],
-    [.06,r=>{const side=r()<.5?-1:1,t=r(),a=t*2.4;return[1.55+.65*Math.sin(a)*.6+t*.35,-.05-.35*Math.sin(a*.9),side*(.62+.12*Math.cos(a)),.55]}],
-    [.07,r=>{const t=r();return[-1.7-t*4.4,.05+(r()-.5)*.03,(r()-.5)*.05*(1-t),.45]}],
-    [.05,r=>{const k=Math.floor(r()*5),side=r()<.5?-1:1;return[.75-k*.22,-.22,side*(.55+r()*.42),.9]}],
-    [.01,r=>{const side=r()<.5?-1:1;return[1.48+(r()-.5)*.08,.15,side*.86,1]}]])}
 
 /* ---------- 魚群（環形洄游的群體） ---------- */
 function school(N){
@@ -93,7 +102,7 @@ function net(N){
     [.38,r=>{const x=-5.5-r()*2.4,R=rr(x)*.85*Math.sqrt(r()),th=r()*TAU;return[x+(r()-.5)*.3,Math.sin(th)*R*.85,Math.cos(th)*R,.04]}]])}
 
 /* ---------- 筆電（「你看見的是一項產品」） ---------- */
-function laptop(N){
+function laptopProc(N){
   const w=6,d=4.2,t=.22,sh=3.9,tilt=1.92;/* 螢幕開啟角（弧度，約 110°） */
   const scr=(u,v,off)=>{const hx=-d/2,y0=t;const ang=PI-tilt;return[hx-Math.cos(ang)*v*sh+off*Math.sin(ang),y0+Math.sin(ang)*v*sh+off*Math.cos(ang),u]};
   return build(N,77,[
@@ -136,6 +145,8 @@ function nautilus(N){
 /* ---------- 散開的海雪（過場用） ---------- */
 function snow(N){return build(N,133,[[1,r=>[gauss(r)*9,gauss(r)*6,gauss(r)*9,.1+.25*r()]]])}
 
-window.SHAPES={whale,whaleLight,jelly,manta,school,net,laptop,strata,cloud,nautilus,snow};
+const whale=N=>fromImg("whale",N,whaleProc,11),jelly=N=>fromImg("jelly",N,jellyProc,22),laptop=N=>fromImg("laptop",N,laptopProc,77);
+const dolphin=N=>fromImg("dolphin",N,whaleProc,161),polarbear=N=>fromImg("polarbear",N,whaleProc,171);
+window.SHAPES={whale,whaleLight,dolphin,polarbear,jelly,school,net,laptop,strata,cloud,nautilus,snow};
 window.SHAPE_INFO={STRATA,STRATA_Y,STRATA_R,ORB};
 })();

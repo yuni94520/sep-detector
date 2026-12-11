@@ -48,11 +48,14 @@ function fogJS(dp){const k=clamp(dp/48),c0=[.66,.86,.82],c1=[.19,.49,.46],c2=[.0
 function actAt(T){let a=0;for(let i=0;i<ACTS.length;i++)if(T>=ACTS[i].start-1e-6)a=i;return a}
 const BEATS=[];ACTS.forEach((a,i)=>a.beats.forEach((b,j)=>BEATS.push({T:a.start+b,act:i,j})));
 
-/* 與 gl.js 的 swim() 相同：鯨沿水平環路前進、轉身（給標籤與虹膜孔定位用） */
-function swimJS(p,t,A){if(A<=0)return p.slice();const a=t*.085;const c=[Math.sin(a)*A,Math.sin(a*2)*.12*A,(Math.cos(a)-1)*.5*A],d=[Math.cos(a)*A,Math.cos(a*2)*.24*A,-Math.sin(a)*.5*A];
-  const th=Math.atan2(d[1],Math.hypot(d[0],d[2])),ph=Math.atan2(-d[2],d[0]),ro=Math.sin(a)*.12;let[x,y,z]=p;
-  [y,z]=[y*Math.cos(ro)-z*Math.sin(ro),y*Math.sin(ro)+z*Math.cos(ro)];[x,y]=[x*Math.cos(th)-y*Math.sin(th),x*Math.sin(th)+y*Math.cos(th)];[x,z]=[x*Math.cos(ph)+z*Math.sin(ph),-x*Math.sin(ph)+z*Math.cos(ph)];
-  return[x+c[0],y+c[1],z+c[2]]}
+/* 與 gl.js 的 swim() 相同：原地巡游（偏航、先側傾、微俯仰）＋小幅漂移（給標籤與虹膜孔定位用） */
+function swimJS(p,t,A){if(A<=0)return p.slice();const yaw=.32*Math.sin(t*.11)*A,bank=-.42*Math.cos(t*.11)*A,pit=.06*Math.sin(t*.07+1)*A;let[x,y,z]=p;
+  [y,z]=[y*Math.cos(bank)-z*Math.sin(bank),y*Math.sin(bank)+z*Math.cos(bank)];[x,y]=[x*Math.cos(pit)-y*Math.sin(pit),x*Math.sin(pit)+y*Math.cos(pit)];
+  [x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),-x*Math.sin(yaw)+z*Math.cos(yaw)];return[x+Math.sin(t*.09)*.8*A,y+Math.sin(t*.13)*.35*A,z+Math.sin(t*.11)*1.2*A]}
+/* 水往後流：游動中的動物原地巡游，海雪與氣泡以牠的巡航速度往反方向流過鏡頭（世界單位／秒，動畫用，比真實慢） */
+const CRUISE={1:.7,13:.9,15:1.3,14:.6};let flowOff=[0,0,0];
+function flowStep(sh,dt){const k=sh.m<.5?sh.f.k:sh.t.k,v=CRUISE[k]||0;if(!v||ST.paused)return;const x=sh.m<.5?sh.xF:sh.xT;
+  const dir=[Math.cos(x.ry)*Math.cos(x.rz),Math.sin(x.rz),-Math.sin(x.ry)*Math.cos(x.rz)];for(let i=0;i<3;i++)flowOff[i]-=dir[i]*v*dt*(ST.calm?.4:1)}
 function orbWorld(T){const key=SHAPE_KEYS.find(k=>k.s==="whaleLight");const x=T<=key.t1?lerpX(key.a,key.b,clamp((T-key.t0)/(key.t1-key.t0))):key.b;
   return SEA_M.xf(modelOf(x),swimJS(SHAPE_INFO.ORB,ST.time,track(TR.swimA,T)))}
 
@@ -119,7 +122,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.pause
   const k=ST.calm?14:ST.present?2.2:2.8;   /* 捲動跟隨的慣性：數字越小越滑順、越慢跟上 */ST.T+=(ST.want-ST.T)*(1-Math.exp(-dt*k));if(Math.abs(ST.want-ST.T)<1e-4)ST.T=ST.want;const T=ST.T;
   const cam=camAt(T);{const asp=innerWidth/innerHeight;if(asp<1.5)cam.fov=Math.min(100,cam.fov*Math.pow(1.6/asp,.62))}if(!ST.calm&&!ST.paused){cam.pos=cam.pos.map((v,i)=>v+Math.sin(ST.time*(.21+i*.07)+i*2)*.12)}
   viewProj(cam);
-  const sh=shapeAt(T),pal=palAt(T);
+  const sh=shapeAt(T),pal=palAt(T);flowStep(sh,dt);
   const ptA=track(TR.ptAlpha,T),bgA=track(TR.bgAlpha,T),irisV=track(TR.iris,T);
   const fr=updFrames(T);
   /* 虹膜孔中心 */
@@ -131,7 +134,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.pause
       const nx=ST.mouse[0]/innerWidth*2-1,ny=1-ST.mouse[1]/innerHeight*2;const d=[-L.z[0]+L.x[0]*nx*tan*asp+L.y[0]*ny*tan,-L.z[1]+L.x[1]*nx*tan*asp+L.y[1]*ny*tan,-L.z[2]+L.x[2]*nx*tan*asp+L.y[2]*ny*tan];
       const dist=Math.hypot(cam.look[0]-cam.pos[0],cam.look[1]-cam.pos[1],cam.look[2]-cam.pos[2]);mw=cam.pos.map((v,i)=>v+d[i]*dist)}
     const focus=Math.hypot(cam.look[0]-cam.pos[0],cam.look[1]-cam.pos[1],cam.look[2]-cam.pos[2]);
-    g.render({cam,time:ST.time,bgAlpha:bgA,iris,lite:ST.lite,ambAlpha:track(TR.amb,T)*(ST.calm?.5:1),ambTint:cam.pos[1]>-9?[.92,1,.97]:[.75,.95,.9],focus,
+    g.render({cam,time:ST.time,bgAlpha:bgA,iris,lite:ST.lite,ambAlpha:track(TR.amb,T)*(ST.calm?.5:1),ambTint:cam.pos[1]>-9?[.92,1,.97]:[.75,.95,.9],flowOff,focus,
       ptAlpha:ptA*pal.al,shade:pal.shade,mF:modelOf(sh.xF),mT:modelOf(sh.xT),kF:sh.f.k,kT:sh.t.k,morph:sh.m,dof:track(TR.dof,T)*(ST.lite?.5:1),size:pal.size*(ST.lite?1.6:1)*(mob?1.15:1),
       turb:ST.calm?0:track(TR.turb,T),swimA:track(TR.swimA,T),spot:track(TR.spot,T),fogK:pal.fogK,occ:pal.occ,mouse:mw,mouseOn,colA:pal.a,colB:pal.b,colC:pal.c,fog:fogJS(-cam.pos[1])})}
   if(!ST.glOK){const c=cam.pos[1]>0?[.95,.94,.9]:fogJS(-cam.pos[1]);const rgb=c.map(v=>Math.round(v*255)).join(',');$('#stage').style.background=`radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.18),transparent 60%),rgb(${rgb})`}

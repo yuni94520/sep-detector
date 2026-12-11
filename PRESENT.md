@@ -7,7 +7,8 @@
 | 檔案 | 內容 |
 |---|---|
 | `present.html` | 發表頁骨架（載入順序：`demo/data/constants.js` → `present/*.js`） |
-| `present/shapes.js` | 粒子造型：筆電、座頭鯨（會真的游動、轉身）、沉積層、魚群、拖網、鸚鵡螺、水母、資料雲、鯨與一點光、鬼蝠魟（程式生成的 3D 點雲，不用外部模型檔） |
+| `present/shapes.js` | 粒子造型：座頭鯨、筆電、水母、鯨鯊與一點光、海豚、北極熊由圖片轉成；沉積層、魚群、拖網、鸚鵡螺、資料雲、海雪為程式生成 |
+| `present/assets/shapes.js` | 動物圖片轉成的亮度與厚度資料（由 `tools/present_shapes.py` 產生，勿手改） |
 | `present/gl.js` | WebGL 繪製：水面與水下光線（反射、折射、Snell 窗、光束）、粒子變形、海雪與氣泡 |
 | `present/acts.js` | **九幕腳本**：時間軸、鏡頭、文字、講稿、可調設定 `PRESENT_CFG` |
 | `present/app.js` | 捲動、發表模式按鍵、iframe 接手、講者視窗同步 |
@@ -41,6 +42,16 @@
 網址參數：`?act=5` 從第五幕開始、`?lite` 低效能、`?calm` 減少動態（系統設定「減少動態效果」時自動啟用）、`?hq` 不自動降級。
 
 九幕合計 9 分 30 秒（55＋45＋55＋60＋85＋65＋65＋80＋60 秒），講者視窗以 10 分鐘為上限計時，超時變色。
+
+## 換動物圖片
+
+把黑底、頭朝右的圖放進同一個資料夾（檔名 `whale.jpg`、`jelly.png`…；若有 Gemini 深度圖就命名為 `whale_depth.png`），執行：
+
+```
+python3 tools/present_shapes.py 圖片資料夾
+```
+
+會重新產生 `present/assets/shapes.js`。每隻動物的長度與厚度在 `present/shapes.js` 的 `IMGOPT`，游動參數在 `present/gl.js` 的 `motion()`。
 
 ## 上台前要確認的設定（`present/acts.js` 最上方 `PRESENT_CFG`）
 

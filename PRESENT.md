@@ -7,7 +7,7 @@
 | 檔案 | 內容 |
 |---|---|
 | `present.html` | 發表頁骨架（載入順序：`demo/data/constants.js` → `present/*.js`） |
-| `present/shapes.js` | 粒子造型：座頭鯨、筆電、水母、鯨鯊與一點光、海豚、北極熊由圖片轉成；沉積層、魚群、拖網、鸚鵡螺、資料雲、海雪為程式生成 |
+| `present/shapes.js` | 粒子造型：座頭鯨（第一幕）、筆電、北極熊（第七幕）、鯨鯊與高通專利號（第八幕）、海豚（第九幕）由圖片轉成；沉積層、魚群、拖網、鸚鵡螺、資料雲、海雪為程式生成。鯨與北極熊真的在畫面中來回游；鯨鯊、海豚原地巡游、水往後流 |
 | `present/assets/shapes.js` | 動物圖片轉成的亮度與厚度資料（由 `tools/present_shapes.py` 產生，勿手改） |
 | `present/gl.js` | WebGL 繪製：水面與水下光線（反射、折射、Snell 窗、光束）、粒子變形、海雪與氣泡 |
 | `present/acts.js` | **九幕腳本**：時間軸、鏡頭、文字、講稿、可調設定 `PRESENT_CFG` |

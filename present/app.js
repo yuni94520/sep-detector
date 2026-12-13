@@ -48,16 +48,22 @@ function fogJS(dp){const k=clamp(dp/48),c0=[.66,.86,.82],c1=[.19,.49,.46],c2=[.0
 function actAt(T){let a=0;for(let i=0;i<ACTS.length;i++)if(T>=ACTS[i].start-1e-6)a=i;return a}
 const BEATS=[];ACTS.forEach((a,i)=>a.beats.forEach((b,j)=>BEATS.push({T:a.start+b,act:i,j})));
 
-/* 與 gl.js 的 swim() 相同：原地巡游（偏航、先側傾、微俯仰）＋小幅漂移（給標籤與虹膜孔定位用） */
-function swimJS(p,t,A){if(A<=0)return p.slice();const yaw=.32*Math.sin(t*.11)*A,bank=-.42*Math.cos(t*.11)*A,pit=.06*Math.sin(t*.07+1)*A;let[x,y,z]=p;
+/* 與 gl.js 的 swim() 相同：沿橫向環路游動、轉身（給標籤與虹膜孔定位用） */
+function swimJS(p,t,A,loop){if(A<=0)return p.slice();
+  if(!loop){const yw=.28*Math.sin(t*.11),bk=-.3*Math.cos(t*.11),pt=.05*Math.sin(t*.07+1);let[x,y,z]=p;
+    [y,z]=[y*Math.cos(bk)-z*Math.sin(bk),y*Math.sin(bk)+z*Math.cos(bk)];[x,y]=[x*Math.cos(pt)-y*Math.sin(pt),x*Math.sin(pt)+y*Math.cos(pt)];
+    [x,z]=[x*Math.cos(yw)+z*Math.sin(yw),-x*Math.sin(yw)+z*Math.cos(yw)];return[x+Math.sin(t*.09)*A*.4,y+Math.sin(t*.13)*.3*A*.4,z+Math.sin(t*.11)*.6*A*.4]}
+  const a=t*.9/Math.max(A,1);
+  const c=[Math.sin(a)*A,Math.sin(2*a)*.06*A,(Math.cos(a)-1)*.35*A],d=[Math.cos(a)*A,Math.cos(2*a)*.12*A,-Math.sin(a)*.35*A];
+  const yaw=Math.atan2(-d[2],d[0]),pit=Math.atan2(d[1],Math.hypot(d[0],d[2])),bank=.45*Math.sin(a)**2;let[x,y,z]=p;
   [y,z]=[y*Math.cos(bank)-z*Math.sin(bank),y*Math.sin(bank)+z*Math.cos(bank)];[x,y]=[x*Math.cos(pit)-y*Math.sin(pit),x*Math.sin(pit)+y*Math.cos(pit)];
-  [x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),-x*Math.sin(yaw)+z*Math.cos(yaw)];return[x+Math.sin(t*.09)*.8*A,y+Math.sin(t*.13)*.35*A,z+Math.sin(t*.11)*1.2*A]}
+  [x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),-x*Math.sin(yaw)+z*Math.cos(yaw)];return[x+c[0],y+c[1],z+c[2]]}
 /* 水往後流：游動中的動物原地巡游，海雪與氣泡以牠的巡航速度往反方向流過鏡頭（世界單位／秒，動畫用，比真實慢） */
-const CRUISE={1:.7,13:.9,15:1.3,14:.6,2:.35};let flowOff=[0,0,0];
+const CRUISE={2:.35,13:.9,15:1.3};   /* 原地巡游的動物（鯨鯊、海豚）用水往後流表現前進；鯨與北極熊真的在畫面中來回游 */let flowOff=[0,0,0];
 function flowStep(sh,dt){const k=sh.m<.5?sh.f.k:sh.t.k,v=CRUISE[k]||0;if(!v||ST.paused)return;const x=sh.m<.5?sh.xF:sh.xT;
   const dir=k===2?[0,1,0]:[Math.cos(x.ry)*Math.cos(x.rz),Math.sin(x.rz),-Math.sin(x.ry)*Math.cos(x.rz)];for(let i=0;i<3;i++)flowOff[i]-=dir[i]*v*dt*(ST.calm?.4:1)}
 function orbWorld(T){const key=SHAPE_KEYS.find(k=>k.s==="whaleLight");const x=T<=key.t1?lerpX(key.a,key.b,clamp((T-key.t0)/(key.t1-key.t0))):key.b;
-  return SEA_M.xf(modelOf(x),swimJS(SHAPE_INFO.ORB,ST.time,track(TR.swimA,T)))}
+  return SEA_M.xf(modelOf(x),swimJS(SHAPE_INFO.ORB,ST.time,track(TR.swimA,T),track(TR.swimLoop,T)>.5))}
 
 /* ---------- 投影 ---------- */
 let VIEW=null,PROJ=null;
@@ -137,7 +143,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.pause
     const focus=Math.hypot(cam.look[0]-cam.pos[0],cam.look[1]-cam.pos[1],cam.look[2]-cam.pos[2]);
     g.render({cam,time:ST.time,bgAlpha:bgA,iris,lite:ST.lite,ambAlpha:track(TR.amb,T)*(ST.calm?.5:1),ambTint:cam.pos[1]>-9?[.92,1,.97]:[.75,.95,.9],flowOff,focus,
       ptAlpha:ptA*pal.al,shade:pal.shade,mF:modelOf(sh.xF),mT:modelOf(sh.xT),kF:sh.f.k,kT:sh.t.k,morph:sh.m,dof:track(TR.dof,T)*(ST.lite?.5:1),size:pal.size*(ST.lite?1.6:1)*(mob?1.15:1),
-      turb:ST.calm?0:track(TR.turb,T),swimA:track(TR.swimA,T),spot:track(TR.spot,T),fogK:pal.fogK,occ:pal.occ,mouse:mw,mouseOn,colA:pal.a,colB:pal.b,colC:pal.c,fog:fogJS(-cam.pos[1])})}
+      turb:ST.calm?0:track(TR.turb,T),swimA:track(TR.swimA,T),swimLoop:track(TR.swimLoop,T),spot:track(TR.spot,T),fogK:pal.fogK,occ:pal.occ,mouse:mw,mouseOn,colA:pal.a,colB:pal.b,colC:pal.c,fog:fogJS(-cam.pos[1])})}
   if(!ST.glOK){const c=cam.pos[1]>0?[.95,.94,.9]:fogJS(-cam.pos[1]);const rgb=c.map(v=>Math.round(v*255)).join(',');$('#stage').style.background=`radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.18),transparent 60%),rgb(${rgb})`}
   /* 文字色：亮場景用墨綠，深場景與原始動畫上方用珍珠白 */
   const dp=-cam.pos[1];const dark=(fr&&irisV>=1)||(ptA>.5&&bgA<.5)||(cam.pos[1]<0&&dp>6.5);if(dark!==uiInkDark){document.documentElement.classList.toggle('ink-dark',dark);uiInkDark=dark}

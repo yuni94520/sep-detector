@@ -58,11 +58,11 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes*2.-1.;vec3 d=normalize(uF+uR*uv.x*uTan*
 
 /* 粒子著色器。游動參數依 GPT 整理的生物力學文獻值（座頭鯨 0.24 Hz、海月水母 1.282 秒週期、鸚鵡螺剛體噴射 1.51 Hz…），
    未有文獻者（海豚、鯨鯊、北極熊）為估計值。kind：1 座頭鯨 2 水母 5 魚群 6 沉積層 7 資料雲 9 拖網 10 筆電 11 鸚鵡螺 12 海雪 13 鯨鯊 14 北極熊 15 海豚。
-   swim()：動物原地巡游（偏航、先側傾後轉向、微俯仰），由環境粒子往後流過來表現前進；app.js 的 swimJS() 與它相同。著色器內只寫 ASCII 註解。 */
+   swim()：動物真的在畫面中游動：沿一條橫向環路前進，到盡頭側傾、轉身再游回來（uSwimA＝橫向游動範圍）；app.js 的 swimJS() 與它相同。著色器內只寫 ASCII 註解。 */
 const PT_VS=`precision highp float;
 attribute vec4 aFrom,aTo,aRnd;
 uniform mat4 uProj,uView,uMF,uMT;uniform float uKF,uKT,uMorph,uTime,uScale,uFocus,uDof,uSize,uAlpha,uTurb,uSpot,uCamY,uFogK,uOcc;
-uniform vec3 uMouse,uColA,uColB,uColC,uFog;uniform float uMouseOn,uShade,uSwimA;
+uniform vec3 uMouse,uColA,uColB,uColC,uFog;uniform float uMouseOn,uShade,uSwimA,uSwimLoop;
 varying vec4 vCol;varying float vSoft;
 vec2 rot(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 float K(float k,float v){return 1.-step(.5,abs(k-v));}
@@ -102,10 +102,16 @@ vec3 motion(vec3 p,float k,float g,float t){
   if(K(k,10.)>0.){p.y+=sin(t*.6)*.06;return p;}
   p+=.6*vec3(sin(t*.2+g*40.),sin(t*.15+g*17.),cos(t*.18+g*23.));return p;}
 vec3 swim(vec3 p,float t){if(uSwimA<=0.)return p;float A=uSwimA;
-  float yaw=.32*sin(t*.11)*A,bank=-.42*cos(t*.11)*A,pit=.06*sin(t*.07+1.)*A;
+  if(uSwimLoop<.5){/* wander in place: gentle yaw, bank leading the turn, small drift (used when the animal must stay put) */
+    float yw=.28*sin(t*.11),bk=-.3*cos(t*.11),pt=.05*sin(t*.07+1.);
+    p.yz=vec2(p.y*cos(bk)-p.z*sin(bk),p.y*sin(bk)+p.z*cos(bk));p.xy=vec2(p.x*cos(pt)-p.y*sin(pt),p.x*sin(pt)+p.y*cos(pt));
+    p.xz=vec2(p.x*cos(yw)+p.z*sin(yw),-p.x*sin(yw)+p.z*cos(yw));return p+vec3(sin(t*.09),sin(t*.13)*.3,sin(t*.11)*.6)*A*.4;}
+  float a=t*.9/max(A,1.);
+  vec3 c=vec3(sin(a)*A,sin(2.*a)*.06*A,(cos(a)-1.)*.35*A),d=vec3(cos(a)*A,cos(2.*a)*.12*A,-sin(a)*.35*A);
+  float yaw=atan(-d.z,d.x),pit=atan(d.y,length(d.xz)),bank=.45*sin(a)*sin(a);
   p.yz=vec2(p.y*cos(bank)-p.z*sin(bank),p.y*sin(bank)+p.z*cos(bank));
   p.xy=vec2(p.x*cos(pit)-p.y*sin(pit),p.x*sin(pit)+p.y*cos(pit));p.xz=vec2(p.x*cos(yaw)+p.z*sin(yaw),-p.x*sin(yaw)+p.z*cos(yaw));
-  return p+vec3(sin(t*.09)*.8,sin(t*.13)*.35,sin(t*.11)*1.2)*A;}
+  return p+c;}
 vec3 tint(float k,float g){if(K(k,5.)>0.){float h=fract(g*7.37);return mix(uColA,uColB,.25+.5*h);}return mix(uColA,uColB,smoothstep(.25,1.,g));}
 vec3 curl(vec3 p){return vec3(sin(p.y*1.3+uTime*.3)+sin(p.z*.9),sin(p.z*1.1-uTime*.25)+sin(p.x*.8),sin(p.x*1.2+uTime*.2)+sin(p.y*.7));}
 void main(){float t=uTime;
@@ -184,7 +190,7 @@ function SeaGL(canvas,N,AMB){
         gl.uniformMatrix4fv(U.uProj,false,P);gl.uniformMatrix4fv(U.uView,false,L.m);gl.uniformMatrix4fv(U.uMF,false,S.mF);gl.uniformMatrix4fv(U.uMT,false,S.mT);
         gl.uniform1f(U.uKF,S.kF);gl.uniform1f(U.uKT,S.kT);gl.uniform1f(U.uMorph,S.morph);gl.uniform1f(U.uTime,S.time);gl.uniform1f(U.uScale,scale);
         gl.uniform1f(U.uFocus,S.focus);gl.uniform1f(U.uDof,S.dof);gl.uniform1f(U.uSize,S.size);gl.uniform1f(U.uAlpha,S.ptAlpha);gl.uniform1f(U.uTurb,S.turb);
-        gl.uniform1f(U.uSwimA,S.swimA);gl.uniform1f(U.uSpot,S.spot);gl.uniform1f(U.uCamY,cam.pos[1]);gl.uniform1f(U.uFogK,S.fogK);gl.uniform1f(U.uOcc,S.occ);
+        gl.uniform1f(U.uSwimA,S.swimA);gl.uniform1f(U.uSwimLoop,S.swimLoop);gl.uniform1f(U.uSpot,S.spot);gl.uniform1f(U.uCamY,cam.pos[1]);gl.uniform1f(U.uFogK,S.fogK);gl.uniform1f(U.uOcc,S.occ);
         gl.uniform3fv(U.uMouse,S.mouse);gl.uniform1f(U.uMouseOn,S.mouseOn);gl.uniform3fv(U.uColA,S.colA);gl.uniform3fv(U.uColB,S.colB);gl.uniform3fv(U.uColC,S.colC);gl.uniform3fv(U.uFog,S.fog);gl.uniform1f(U.uShade,S.shade);
         gl.drawArrays(gl.POINTS,0,N);clearAttrs()}
       return{view:L.m,proj:P}}}}

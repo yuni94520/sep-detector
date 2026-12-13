@@ -123,11 +123,11 @@ const IRIS_C=[[G(2,0),[.5,.5]],[G(6,0),[.5,.5]],[G(8,0),"orb"],[G(9,0),[.5,.5]]]
 /* ---- 底下的 iframe：ocean＝原始魚群動畫、tool＝原始檢測工具。網址參數由 demo/js/link.js 解讀 ---- */
 const FRAMES=[{id:"ocean",src:"demo/ocean.html",from:G(2,4.4),to:G(6,4.6),preload:G(1,3)},{id:"tool",src:"tool.html",from:G(8,4.5),to:G(9,.45),preload:G(7,0)}];
 const Y0=2003,Y1=typeof OC_NOW!=="undefined"?OC_NOW:2026;   // 第三幕：年份隨捲動前進，停在今年（不進入「推演」年份）
-const HASH=[[G(1,0),`mode=ocean&year=${Y0}&hud=0`]];
-for(let y=Y0+1;y<=Y1;y++)HASH.push([G(3,.35+(y-Y0)/(Y1-Y0)*3.75),`mode=ocean&year=${y}&hud=0`]);
+const HASH=[[G(1,0),`mode=ocean&year=${Y0}&speed=1&hud=0`]];
+for(let y=Y0+1;y<=Y1;y++)HASH.push([G(3,.35+(y-Y0)/(Y1-Y0)*3.75),`mode=ocean&year=${y}&speed=1&hud=0`]);
 /* 檢測工具：先帶入專利號、請求項並勾好章節（觀眾看得到輸入），到下一步才執行檢測（run=1） */
 const TOOLHASH=[[G(1,0),TOOL_HASH],[G(8,5.45),TOOL_HASH+"&run=1"]];
-HASH.push([G(4,2.95),"mode=net&step=0&hud=0"],[G(4,4.1),"mode=net&step=1&hud=0"],[G(5,1.0),"mode=saturn&phase=2&hud=0"],[G(5,2.6),"mode=saturn&phase=3&hud=0"],[G(5,3.85),"mode=saturn&phase=4&hud=0"],[G(6,0),"mode=vortex&year=2020&hud=0"]);
+HASH.push([G(4,2.95),"mode=net&step=0&speed=1&hud=0"],[G(4,4.1),"mode=net&step=1&speed=1&hud=0"],[G(5,1.0),"mode=saturn&phase=2&speed=1&hud=0"],[G(5,2.6),"mode=saturn&phase=3&speed=1&hud=0"],[G(5,3.85),"mode=saturn&phase=4&speed=1&hud=0"],[G(6,0),"mode=vortex&year=2020&speed=1&hud=0"]);
 
 /* ---- 文字層：每段有自己的版型（cls）與出現區間；anim 決定運動方式 ---- */
 const TX=[

@@ -4,6 +4,7 @@
      ocean.html#mode=saturn&phase=3      土星錨點 Phase 3
      ocean.html#mode=vortex&year=2020    池子漩渦
      ocean.html#mode=eco&step=0          經濟效益 第 1 步
+     加 &speed=1 用 1× 速度（等同按面板的速度鈕；預設 2×）。
      加 &hud=0 只把操作面板淡出（版面與魚的位置不變；#prov 的示意註記保留），&hud=1 恢復。
    網址沒有 # 參數時完全不做事；拿掉 ocean.html 裡這一行 <script>，頁面照常運作。
    一律經由 setMode／setPhase／setYear／netStart／ecoStart 改狀態，不直接指定全域變數。 */
@@ -16,6 +17,7 @@ function linkApply(){
   if(st!==null&&mode==="net"){const i=+st;if(i>=0&&i<NET_STEPS.length&&i!==NET.step)netStart(i)}
   if(st!==null&&mode==="eco"){const i=+st;if(i>=0&&i<ECO_STEPS.length&&i!==ECO.step)ecoStart(i)}
   if(y!==null&&(mode==="vortex"||mode==="ocean")){const v=+y;if(v>=+document.getElementById('yr').min&&v<=+document.getElementById('yr').max&&v!==year)setYear(v)}
+  const sp=q.get('speed');if(sp!==null){const b=document.querySelector('#speeds button[data-s="'+(+sp)+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}
   if(q.has('hud'))document.body.classList.toggle('linkClean',q.get('hud')==="0");
 }
 addEventListener('hashchange',linkApply);linkApply();

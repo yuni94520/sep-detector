@@ -62,7 +62,7 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes*2.-1.;vec3 d=normalize(uF+uR*uv.x*uTan*
 const PT_VS=`precision highp float;
 attribute vec4 aFrom,aTo,aRnd;
 uniform mat4 uProj,uView,uMF,uMT;uniform float uKF,uKT,uMorph,uTime,uScale,uFocus,uDof,uSize,uAlpha,uTurb,uSpot,uCamY,uFogK,uOcc;
-uniform vec3 uMouse,uColA,uColB,uColC,uFog;uniform float uMouseOn,uShade,uSwimA,uSwimLoop;
+uniform vec3 uMouse,uColA,uColB,uColC,uFog;uniform float uMouseOn,uShade,uSwimA,uSwimLoop,uSwimV,uSwimPitch;
 varying vec4 vCol;varying float vSoft;
 vec2 rot(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 float K(float k,float v){return 1.-step(.5,abs(k-v));}
@@ -106,9 +106,9 @@ vec3 swim(vec3 p,float t){if(uSwimA<=0.)return p;float A=uSwimA;
     float yw=.28*sin(t*.11),bk=-.3*cos(t*.11),pt=.05*sin(t*.07+1.);
     p.yz=vec2(p.y*cos(bk)-p.z*sin(bk),p.y*sin(bk)+p.z*cos(bk));p.xy=vec2(p.x*cos(pt)-p.y*sin(pt),p.x*sin(pt)+p.y*cos(pt));
     p.xz=vec2(p.x*cos(yw)+p.z*sin(yw),-p.x*sin(yw)+p.z*cos(yw));return p+vec3(sin(t*.09),sin(t*.13)*.3,sin(t*.11)*.6)*A*.4;}
-  float a=t*.9/max(A,1.);
+  float a=t*uSwimV/max(A,1.);
   vec3 c=vec3(sin(a)*A,sin(2.*a)*.06*A,(cos(a)-1.)*.35*A),d=vec3(cos(a)*A,cos(2.*a)*.12*A,-sin(a)*.35*A);
-  float yaw=atan(-d.z,d.x),pit=atan(d.y,length(d.xz)),bank=.45*sin(a)*sin(a);
+  float yaw=atan(-d.z,d.x),pit=atan(d.y,length(d.xz))+uSwimPitch,bank=.45*sin(a)*sin(a);
   p.yz=vec2(p.y*cos(bank)-p.z*sin(bank),p.y*sin(bank)+p.z*cos(bank));
   p.xy=vec2(p.x*cos(pit)-p.y*sin(pit),p.x*sin(pit)+p.y*cos(pit));p.xz=vec2(p.x*cos(yaw)+p.z*sin(yaw),-p.x*sin(yaw)+p.z*cos(yaw));
   return p+c;}
@@ -190,7 +190,7 @@ function SeaGL(canvas,N,AMB){
         gl.uniformMatrix4fv(U.uProj,false,P);gl.uniformMatrix4fv(U.uView,false,L.m);gl.uniformMatrix4fv(U.uMF,false,S.mF);gl.uniformMatrix4fv(U.uMT,false,S.mT);
         gl.uniform1f(U.uKF,S.kF);gl.uniform1f(U.uKT,S.kT);gl.uniform1f(U.uMorph,S.morph);gl.uniform1f(U.uTime,S.time);gl.uniform1f(U.uScale,scale);
         gl.uniform1f(U.uFocus,S.focus);gl.uniform1f(U.uDof,S.dof);gl.uniform1f(U.uSize,S.size);gl.uniform1f(U.uAlpha,S.ptAlpha);gl.uniform1f(U.uTurb,S.turb);
-        gl.uniform1f(U.uSwimA,S.swimA);gl.uniform1f(U.uSwimLoop,S.swimLoop);gl.uniform1f(U.uSpot,S.spot);gl.uniform1f(U.uCamY,cam.pos[1]);gl.uniform1f(U.uFogK,S.fogK);gl.uniform1f(U.uOcc,S.occ);
+        gl.uniform1f(U.uSwimA,S.swimA);gl.uniform1f(U.uSwimLoop,S.swimLoop);gl.uniform1f(U.uSwimV,S.swimV||.9);gl.uniform1f(U.uSwimPitch,S.swimPitch||0);gl.uniform1f(U.uSpot,S.spot);gl.uniform1f(U.uCamY,cam.pos[1]);gl.uniform1f(U.uFogK,S.fogK);gl.uniform1f(U.uOcc,S.occ);
         gl.uniform3fv(U.uMouse,S.mouse);gl.uniform1f(U.uMouseOn,S.mouseOn);gl.uniform3fv(U.uColA,S.colA);gl.uniform3fv(U.uColB,S.colB);gl.uniform3fv(U.uColC,S.colC);gl.uniform3fv(U.uFog,S.fog);gl.uniform1f(U.uShade,S.shade);
         gl.drawArrays(gl.POINTS,0,N);clearAttrs()}
       return{view:L.m,proj:P}}}}

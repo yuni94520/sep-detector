@@ -3085,6 +3085,31 @@ async function autoLoadBuiltinSpec() {
 }
 autoLoadBuiltinSpec();
 
+// ── 網址帶入（給 present.html 用；網址沒有 # 參數時不做事）──
+// tool.html#pn=專利號&cn=Claim 1&ch=章節id,章節id&claim=請求項全文&run=1
+// 等規格書載入後：填入專利號與請求項、勾選並捲到對應章節；run=1 時自動執行檢測。只動本頁，不呼叫外框。
+(function linkPrefill(){
+  function apply(){
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (!q.has('pn') && !q.has('claim') && !q.has('ch')) return;
+    let tries = 0;
+    (function wait(){
+      if (!specDB.length && ++tries < 100) return setTimeout(wait, 100);
+      if (q.has('pn'))    document.getElementById('patentId').value = q.get('pn');
+      if (q.has('cn'))    document.getElementById('claimNum').value = q.get('cn');
+      if (q.has('claim')) document.getElementById('claimContent').value = q.get('claim');
+      if (q.has('ch') && specDB.length) {
+        selectedIds = new Set(q.get('ch').split(',').map(c => c.trim()).filter(c => specDB.some(d => d.id === c)));
+        renderChapterList(specDB); refreshChapterUI();
+        const box = document.getElementById('chapterList'), el = box.querySelector('.chapter-item.selected');
+        if (el) box.scrollTop = el.offsetTop - box.offsetTop - box.clientHeight / 3;   // 只捲章節清單本身
+      }
+      if (q.get('run') === '1' && selectedSpec) setTimeout(runDetection, 500);
+    })();
+  }
+  addEventListener('hashchange', apply); apply();
+})();
+
 // ── DB PILL UPDATE ──
 function updateDbPill(count) {
   const pill = document.getElementById('dbStatusPill');

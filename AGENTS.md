@@ -9,7 +9,7 @@
 ```
 index.html          分頁外框（兩個 iframe）：#tool → tool.html、#qcom → demo/ocean.html
 present.html        競賽發表頁（獨立入口）：粒子海洋生物九幕敘事，以網址 # 參數切換 demo/ocean.html；程式在 present/
-tool.html           必要性檢測工具（獨立單檔，讀 data/ 下的規格書資料）
+tool.html           必要性檢測工具（獨立單檔，讀 data/ 下的規格書資料）；網址 #pn=…&cn=…&ch=章節,章節&claim=…&run=1 可帶入專利號、請求項、勾選章節並執行（給 present.html 用，沒有 # 參數時不做事）
 data/               工具用的規格書、術語橋接、已驗證案例
 demo/ocean.html     魚群動畫的 HTML 骨架（只有 DOM 與載入順序，9 KB）
 demo/css/ocean.css  動畫的全部樣式

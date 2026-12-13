@@ -82,12 +82,17 @@ vec3 motion(vec3 p,float k,float g,float t){
   if(K(k,14.)>0.){/* polar bear: forelimb paddling, hind limbs trail */
     float a=.45*sin(t*2.4);if(p.x>.3&&p.y<-.2){float w=smoothstep(-.2,-1.8,p.y);vec2 q=p.xy-vec2(2.,.2);float c=cos(a*w),sn=sin(a*w);p.xy=vec2(2.,.2)+vec2(c*q.x-sn*q.y,sn*q.x+c*q.y);}
     if(p.x<-2.4)p.y+=sin(t*1.2+1.)*.12*(-p.x-2.4);p.y+=sin(t*1.2)*.08;return p;}
-  if(K(k,2.)>0.){/* moon jelly: cycle 1.282 s; fast contraction 20%, relaxation 30%, glide 50%; rim shrinks up to 25% */
-    float u=fract(t/1.282);float c=u<.2?1.-pow(1.-u/.2,3.):u<.5?1.-smoothstep(.2,.5,u):0.;
-    float ut=fract(t/1.282-.18),ct=ut<.2?1.-pow(1.-ut/.2,3.):ut<.5?1.-smoothstep(.2,.5,ut):0.;
-    if(p.y>-.2){float r=length(vec2(p.x,p.z));float w=smoothstep(.0,3.4,r)*(1.-smoothstep(0.,2.2,p.y)*.6);p.xz*=1.-.25*c*w;p.y+=.22*c*smoothstep(-.2,1.5,p.y);}
-    else{float l=-p.y;p.xz*=1.-.14*ct*smoothstep(0.,4.,l);p.x+=sin(l*.45-t*1.1)*.06*l;p.z+=cos(l*.4-t*.9)*.05*l;p.y+=.35*ct*smoothstep(0.,6.,l);}
-    p.y+=.3*c-.1;return p;}
+  if(K(k,2.)>0.){/* moon jelly, cycle 1.282 s: smooth fast contraction (20%), slower relaxation (30%), glide (50%).
+      The margin curls inward and down (apex barely moves); the body surges with a continuous per-cycle advance (no snap);
+      tentacles and oral arms lag by about 0.18 cycle and trail behind the surge. Water flows past, so the jelly rises. */
+    float T=1.282,u=fract(t/T),ut=fract(t/T-.18);
+    float c=u<.2?.5-.5*cos(3.14159*u/.2):u<.5?.5+.5*cos(3.14159*(u-.2)/.3):0.;
+    float ct=ut<.2?.5-.5*cos(3.14159*ut/.2):ut<.5?.5+.5*cos(3.14159*(ut-.2)/.3):0.;
+    float g1=smoothstep(0.,.6,u),g2=smoothstep(0.,.6,ut);
+    if(p.y>-.15){float rn=clamp(length(vec2(p.x,p.z))/2.4,0.,1.2);float m=pow(smoothstep(.3,1.05,rn),1.4)*(1.-smoothstep(.4,2.6,p.y));
+      p.xz*=1.-.24*c*m;p.y-=.42*c*m*rn;p.y+=.1*c*(1.-m);}
+    else{float l=-p.y,w=smoothstep(0.,5.,l);p.xz*=1.-.10*ct*w;p.y-=.35*(g2-ut)*w;p.x+=sin(l*.42-t*.9)*.05*l;p.z+=cos(l*.37-t*.8)*.04*l;}
+    p.y+=.55*(g1-u);return p;}
   if(K(k,11.)>0.){/* nautilus: rigid shell, pulsed jet 1.51 Hz: small surge and 2.5 deg pitch, never spins */
     float ph=6.2832*1.51*t;p.x+=.07*sin(ph);float a=.044*sin(ph+1.);p.xy=vec2(p.x*cos(a)-p.y*sin(a),p.x*sin(a)+p.y*cos(a));p.y+=sin(t*.4)*.12;return p;}
   if(K(k,5.)>0.){float sp=.08+.05*fract(g*13.71);p.xz=rot(p.xz,-t*sp);p.y+=sin(t*.8+g*61.)*.32;return p;}
@@ -115,10 +120,10 @@ void main(){float t=uTime;
   vec3 col=mix(tint(uKF,aFrom.w),tint(uKT,aTo.w),m);
   float L=0.;
   float sh=mix(.55+.55*clamp(lf.y*.32+.5,0.,1.),.55+.55*clamp(lt.y*.32+.5,0.,1.),m);col*=mix(1.,sh,uShade);
-  float hi=step(.97,g)*(1.-step(4.5,k)*step(k,5.5));col=mix(col,(K(k,1.)+K(k,13.)>0.)?uColC*1.15:uColB*1.25+vec3(.1),hi*.85);
+  float hi=step(.97,g)*(1.-step(4.5,k)*step(k,5.5));col=mix(col,(K(k,1.)+K(k,13.)>0.)?uColC*.72:uColB*1.25+vec3(.1),hi*.9);
   vec4 mv=uView*vec4(p,1.);gl_Position=uProj*mv;float dz=max(-mv.z,.1);
   float blur=clamp(abs(dz-uFocus)/uFocus,0.,1.6)*uDof;
-  float sz=uSize*(.55+.9*aRnd.y)*(1.+hi*((K(k,1.)+K(k,13.)>0.)?.9:1.4));gl_PointSize=clamp(sz*uScale/dz*(1.+blur*2.6),1.,64.);
+  float sz=uSize*(.55+.9*aRnd.y)*(1.+hi*((K(k,1.)+K(k,13.)>0.)?.25:1.4));gl_PointSize=clamp(sz*uScale/dz*(1.+blur*2.6),1.,64.);
   float a=uAlpha*(.45+.55*aRnd.z)/(1.+blur*blur*5.);a*=.82+.18*sin(t*2.1+aRnd.w*40.);a*=1.-uSpot*.78*(1.-hi);
   if(uCamY>0.&&p.y<0.){a*=.30*exp(p.y*.07);col=mix(col,vec3(.08,.32,.3),.55);}
   if(uCamY<0.&&p.y>.3)a*=.12;

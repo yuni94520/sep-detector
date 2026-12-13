@@ -3,7 +3,7 @@
    原始動畫與檢測工具以同網域 iframe 放在粒子畫布「下方」；只改 iframe 網址的 # 參數（由 demo/js/link.js 解讀），不跨頁呼叫 JavaScript。 */
 (function(){
 "use strict";
-const P=window.PRESENT,{ACTS,TOTAL,SHAPE_KEYS,CAM,PAL,PALT,TR,IRIS_C,FRAMES,HASH,TX,METRICS,LABELS,NOTES,CFG}=P;
+const P=window.PRESENT,{TOOLHASH,ACTS,TOTAL,SHAPE_KEYS,CAM,PAL,PALT,TR,IRIS_C,FRAMES,HASH,TX,METRICS,LABELS,NOTES,CFG}=P;
 const Q=new URLSearchParams(location.search);
 const $=s=>document.querySelector(s);
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ss=t=>t*t*(3-2*t),sss=t=>t*t*t*(t*(t*6-15)+10);
@@ -53,9 +53,9 @@ function swimJS(p,t,A){if(A<=0)return p.slice();const yaw=.32*Math.sin(t*.11)*A,
   [y,z]=[y*Math.cos(bank)-z*Math.sin(bank),y*Math.sin(bank)+z*Math.cos(bank)];[x,y]=[x*Math.cos(pit)-y*Math.sin(pit),x*Math.sin(pit)+y*Math.cos(pit)];
   [x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),-x*Math.sin(yaw)+z*Math.cos(yaw)];return[x+Math.sin(t*.09)*.8*A,y+Math.sin(t*.13)*.35*A,z+Math.sin(t*.11)*1.2*A]}
 /* 水往後流：游動中的動物原地巡游，海雪與氣泡以牠的巡航速度往反方向流過鏡頭（世界單位／秒，動畫用，比真實慢） */
-const CRUISE={1:.7,13:.9,15:1.3,14:.6};let flowOff=[0,0,0];
+const CRUISE={1:.7,13:.9,15:1.3,14:.6,2:.35};let flowOff=[0,0,0];
 function flowStep(sh,dt){const k=sh.m<.5?sh.f.k:sh.t.k,v=CRUISE[k]||0;if(!v||ST.paused)return;const x=sh.m<.5?sh.xF:sh.xT;
-  const dir=[Math.cos(x.ry)*Math.cos(x.rz),Math.sin(x.rz),-Math.sin(x.ry)*Math.cos(x.rz)];for(let i=0;i<3;i++)flowOff[i]-=dir[i]*v*dt*(ST.calm?.4:1)}
+  const dir=k===2?[0,1,0]:[Math.cos(x.ry)*Math.cos(x.rz),Math.sin(x.rz),-Math.sin(x.ry)*Math.cos(x.rz)];for(let i=0;i<3;i++)flowOff[i]-=dir[i]*v*dt*(ST.calm?.4:1)}
 function orbWorld(T){const key=SHAPE_KEYS.find(k=>k.s==="whaleLight");const x=T<=key.t1?lerpX(key.a,key.b,clamp((T-key.t0)/(key.t1-key.t0))):key.b;
   return SEA_M.xf(modelOf(x),swimJS(SHAPE_INFO.ORB,ST.time,track(TR.swimA,T)))}
 
@@ -99,10 +99,11 @@ function updLabels(T,S){for(const o of LBE){const d=o.d,v=fade(T,d.f,d.t,.2);if(
 const FR=FRAMES.map(f=>({...f,el:null,shown:false}));
 function hashAt(T){let h=stepTrack(HASH,T);if(ST.hashOverride&&ST.hashOverride.base===h)h=ST.hashOverride.h;if(ST.hud)h=h.replace('hud=0','hud=1');return h}
 function ensureFrame(f){if(f.el)return;const el=document.createElement('iframe');el.className='frame';el.title=f.id==="ocean"?"原始魚群動畫":"原始 SEP 必要性檢測工具";
-  el.setAttribute('allow','fullscreen');el.src=f.src+(f.id==="ocean"?"#"+hashAt(ST.T):"");frames.appendChild(el);f.el=el;if(f.id==="ocean")ST.lastHash.ocean=hashAt(ST.T)}
+  el.setAttribute('allow','fullscreen');const h=f.id==="ocean"?hashAt(ST.T):stepTrack(TOOLHASH,ST.T);el.src=f.src+"#"+h;frames.appendChild(el);f.el=el;ST.lastHash[f.id]=h}
 function updFrames(T){let any=null;
   for(const f of FR){if(T>=f.preload||T>=f.from-.4)ensureFrame(f);if(!f.el)continue;const on=T>=f.from&&T<f.to;if(on!==f.shown){f.el.classList.toggle('on',on);f.shown=on}
-    if(on)any=f;if(f.id==="ocean"){const h=hashAt(T);if(h!==ST.lastHash.ocean){f.el.src=f.src+"#"+h;ST.lastHash.ocean=h}
+    if(on)any=f;if(f.id==="tool"){const h=stepTrack(TOOLHASH,T);if(h!==ST.lastHash.tool){f.el.src=f.src+"#"+h;ST.lastHash.tool=h}}
+    if(f.id==="ocean"){const h=hashAt(T);if(h!==ST.lastHash.ocean){f.el.src=f.src+"#"+h;ST.lastHash.ocean=h}
       const dm=track(TR.frameDim,T);f.el.style.filter=dm>.01?`brightness(${(1-dm*.62).toFixed(3)}) saturate(${(1-dm*.3).toFixed(3)}) blur(${(dm*5).toFixed(1)}px)`:'';
       f.el.style.transform=`scale(${(1+dm*.06+(1-clamp(track(TR.iris,T)))*.06).toFixed(4)})`}}
   frames.classList.toggle('interact',ST.interact&&!!any);return any}
@@ -155,7 +156,12 @@ function setLite(v){ST.lite=v;makeGL();resize();toast(v?'低效能模式：粒�
 
 /* ---------- 導覽（捲動、發表模式、按鍵） ---------- */
 let tween=null,progScroll=false;
-addEventListener('scroll',()=>{if(progScroll)return;if(!ST.present){ST.want=clamp(scrollY/innerHeight,0,TOTAL);tween=null}},{passive:true});
+let userAt=0,held=false;['wheel','keydown','touchmove','pointerdown'].forEach(ev=>addEventListener(ev,()=>{userAt=performance.now()},{passive:true,capture:true}));
+addEventListener('pointerdown',()=>held=true,true);addEventListener('pointerup',()=>held=false,true);
+addEventListener('scroll',()=>{if(progScroll)return;
+  /* 內嵌的檢測工具執行後會 scrollIntoView，連帶捲動本頁；不是觀眾自己捲的就還原，避免時間軸跳走 */
+  if(!held&&performance.now()-userAt>600&&FR.some(f=>f.shown)){progScroll=true;scrollTo(0,ST.want*innerHeight);requestAnimationFrame(()=>progScroll=false);return}
+  if(!ST.present){ST.want=clamp(scrollY/innerHeight,0,TOTAL);tween=null}},{passive:true});
 function goT(T,dur){T=clamp(T,0,TOTAL);const from=ST.want;dur=dur??clamp(Math.abs(T-from)*1.05,1.4,4.2);   /* 發表模式每一步的轉場秒數 */tween={from,to:T,t0:performance.now(),dur:dur*1000*(ST.calm?.5:1)}}
 (function tw(now){if(tween){const u=clamp((now-tween.t0)/tween.dur);ST.want=lerp(tween.from,tween.to,1-Math.pow(1-u,3));progScroll=true;scrollTo(0,ST.want*innerHeight);requestAnimationFrame(()=>progScroll=false);if(u>=1)tween=null}requestAnimationFrame(tw)})(performance.now());
 function beatIdx(){const T=tween?tween.to:ST.want;let i=-1;BEATS.forEach((b,j)=>{if(b.T<=T+.02)i=j});return i}

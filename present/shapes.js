@@ -62,10 +62,18 @@ function imgShape(name,N,o,seed){const d=imgData(name);if(!d)return null;const{w
 const IMGOPT={whale:{len:12,thick:.9},dolphin:{len:9,thick:.9},whaleshark:{len:12,thick:.85},polarbear:{len:9,thick:.8},jelly:{len:6.8,thick:.55,origin:"rim",edge:.6},laptop:{len:6.6,thick:.12,edge:1.2}};
 function fromImg(name,N,fallback,seed){const s=imgShape(name,N,IMGOPT[name],seed);return s||fallback(N)}
 
-/* ---------- 鯨鯊與一點光（第八幕：EP2774375）：鯨鯊追著前方的金色光點游動 ---------- */
-const SH=imgData("whaleshark"),ORB=SH?[12/2+1.3,(.5-SH.headY)*SH.h*(12/SH.w),0]:[7.4,.35,0];
-function whaleLight(N){const nb=Math.floor(N*.95),w=fromImg("whaleshark",nb,whaleProc,151),out=new Float32Array(N*4);out.set(w);const r=rng(144);
-  for(let i=nb;i<N;i++){const th=r()*TAU,ph=Math.acos(2*r()-1),R=.2*Math.cbrt(r())*(r()<.15?2.4:1);out.set([ORB[0]+R*Math.sin(ph)*Math.cos(th),ORB[1]+R*Math.cos(ph),R*Math.sin(ph)*Math.sin(th),1],i*4)}
+/* ---------- 鯨鯊與前方的高通專利號（第八幕）：鯨鯊追著由金色粒子組成的專利號游動 ----------
+   專利號取自 acts.js 的 PRESENT_DEMO.pn；ORB＝專利號中心（標籤、虹膜孔都對準這裡）。 */
+const SH=imgData("whaleshark"),TXW=6.2,ORB=SH?[12/2+.9+TXW/2,(.5-SH.headY)*SH.h*(12/SH.w),0]:[9.9,.35,0];
+function textPts(str,n,width,r){const cw=1600,chh=240,c=document.createElement('canvas');c.width=cw;c.height=chh;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';let fs=190;g.font=`600 ${fs}px "IBM Plex Mono",ui-monospace,Menlo,monospace`;
+  while(g.measureText(str).width>cw*.96&&fs>40){fs-=10;g.font=`600 ${fs}px "IBM Plex Mono",ui-monospace,Menlo,monospace`}
+  g.fillText(str,cw/2,chh/2);const d=g.getImageData(0,0,cw,chh).data,px=[];for(let i=0;i<cw*chh;i+=1)if(d[i*4+3]>110)px.push(i);
+  const out=new Float32Array(n*4),h=width*chh/cw;if(!px.length)return out;
+  for(let k=0;k<n;k++){const i=px[Math.floor(r()*px.length)],x=(i%cw+r())/cw,y=(((i/cw)|0)+r())/chh;out.set([(x-.5)*width,(.5-y)*h,(r()-.5)*.16,1],k*4)}return out}
+function whaleLight(N){const nt=Math.floor(N*.065),nb=N-nt,w=fromImg("whaleshark",nb,whaleProc,151),out=new Float32Array(N*4);out.set(w);const r=rng(144);
+  const pn=(window.PRESENT_DEMO&&window.PRESENT_DEMO.pn)||"US9237356B2",t=textPts(pn,nt,TXW,r);
+  for(let i=0;i<nt;i++){out[(nb+i)*4]=t[i*4]+ORB[0];out[(nb+i)*4+1]=t[i*4+1]+ORB[1];out[(nb+i)*4+2]=t[i*4+2];out[(nb+i)*4+3]=1}
   shuffle(out,N,r);return out}
 
 /* ---------- 水母（實驗展示用的大型透明水母） ---------- */

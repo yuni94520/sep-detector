@@ -13,6 +13,15 @@ const CFG=window.PRESENT_CFG=Object.assign({
   injunctionDate:"2026 年 1 月 22 日"  // 第一幕：德國法院禁制令日期（使用者提供）
 },window.PRESENT_CFG||{});
 
+/* 第八幕：鯨鯊前方的高通專利，以及帶入檢測工具的內容。請求項為 Google Patents 公告本原文；章節為候選對應（分數由工具計算）。
+   換專利只改這裡；pn 必須是 QREC 裡的高通家族。 */
+const DEMO=window.PRESENT_DEMO=Object.assign({
+  pn:"US9237356B2", title:"Reference picture list construction for video coding", prio:"2011-09-23",
+  cn:"Claim 1", ch:["8.3.2","8.3.4"], chShow:"§8.3.2 參考圖片集解碼、§8.3.4 參考圖片清單建構",
+  claim:"1. A method for coding video data, the method comprising: coding information indicative of reference pictures that belong to a reference picture set, wherein the reference picture set identifies the reference pictures that can potentially be used for inter-predicting a current picture and can potentially be used for inter-predicting one or more pictures following the current picture in decoding order; constructing a plurality of reference picture subsets that each identifies zero or more of the reference pictures of the reference picture set, wherein the plurality of reference picture subsets includes: a first reference picture subset that identifies short-term reference pictures that are prior to the current picture in decoding order and prior to the current picture in output order and that can potentially be used for inter-predicting the current picture and one or more of the one or more pictures following the current picture in decoding order, and excludes short-term reference pictures that are prior to the current picture in output order, that cannot be used for inter-predicting the current picture, and that can be used for inter-predicting one or more pictures following the current picture in decoding order; a second reference picture subset that identifies short-term reference pictures that are prior to the current picture in decoding order and subsequent to the current picture in output order and that can potentially be used for inter-predicting the current picture and one or more of the one or more pictures following the current picture in decoding order, and excludes short-term reference pictures that are subsequent to the current picture in output order, that cannot be used for inter-predicting the current picture, and that can be used for inter-predicting one or more pictures following the current picture in decoding order; and a third reference picture subset that identifies long-term reference pictures that are prior to the current picture in decoding order and that can potentially be used for inter-predicting the current picture and one or more of the one or more pictures following the current picture in decoding order, and excludes long-term reference pictures that are prior to the current picture in decoding order, that cannot be used for inter-predicting the current picture, and that can be used inter-predicting one or more pictures following the current picture in decoding order; adding reference pictures from the first reference picture subset of the plurality of reference picture subsets, followed by reference pictures from the second reference picture subset of the plurality of reference picture subsets, and followed by reference pictures from the third reference picture subset of the plurality of reference picture subsets into a reference picture list as long as a number of reference picture list entries is not greater than a maximum number of allowable reference picture list entries; and coding the current picture based on the reference picture list."
+},window.PRESENT_DEMO||{});
+const TOOL_HASH="pn="+encodeURIComponent(DEMO.pn)+"&cn="+encodeURIComponent(DEMO.cn)+"&ch="+DEMO.ch.join(",")+"&claim="+encodeURIComponent(DEMO.claim);
+
 /* 由 constants.js 取得（唯一來源）；若未載入則用報告數字並標示 */
 const C=typeof H_PER!=="undefined"?{H_PER,H_YEAR,AI_H,P,REC}:{H_PER:.5,H_YEAR:2102.4,AI_H:72,P:.88,REC:.56};
 const POOL=13506,MAN_H=POOL*C.H_PER,MAN_P=MAN_H/C.H_YEAR;
@@ -112,6 +121,8 @@ const FRAMES=[{id:"ocean",src:"demo/ocean.html",from:G(2,4.4),to:G(6,4.6),preloa
 const Y0=2003,Y1=typeof OC_NOW!=="undefined"?OC_NOW:2026;   // 第三幕：年份隨捲動前進，停在今年（不進入「推演」年份）
 const HASH=[[G(1,0),`mode=ocean&year=${Y0}&hud=0`]];
 for(let y=Y0+1;y<=Y1;y++)HASH.push([G(3,.35+(y-Y0)/(Y1-Y0)*3.75),`mode=ocean&year=${y}&hud=0`]);
+/* 檢測工具：先帶入專利號、請求項並勾好章節（觀眾看得到輸入），到下一步才執行檢測（run=1） */
+const TOOLHASH=[[G(1,0),TOOL_HASH],[G(8,5.45),TOOL_HASH+"&run=1"]];
 HASH.push([G(4,2.95),"mode=net&step=0&hud=0"],[G(4,4.1),"mode=net&step=1&hud=0"],[G(5,1.0),"mode=saturn&phase=2&hud=0"],[G(5,2.6),"mode=saturn&phase=3&hud=0"],[G(5,3.85),"mode=saturn&phase=4&hud=0"],[G(6,0),"mode=vortex&year=2020&hud=0"]);
 
 /* ---- 文字層：每段有自己的版型（cls）與出現區間；anim 決定運動方式 ---- */
@@ -136,8 +147,8 @@ const TX=[
  {f:G(6,3.15),t:G(6,4.1),cls:"t-counter",anim:"fade",html:`<b class="mid">引用次數 ≠ 必要性</b><span>高通魚上的公告號是真實資料；三星與其他池內權利人的魚群為示意。</span>`},
  {f:G(7,.3),t:G(7,4.95),cls:"t-exhibit",anim:"exhibit",html:"@metrics"},
  {f:G(8,.25),t:G(8,1.95),cls:"t-center",anim:"fade",html:`<p class="kick">第八幕 · 由人判斷</p><h2>在大量專利資料裡，<br>聚焦到一件真實專利。</h2>`},
- {f:G(8,2.9),t:G(8,3.95),cls:"t-side",anim:"drift",html:`<p class="kick">Nokia 案件 · 事後回測</p><h2>EP2774375</h2><p>以已知的訴訟專利回頭檢驗工具能否把它找出來。這是事後回測，不是事前預測。</p>`},
- {f:G(8,3.95),t:G(8,4.75),cls:"t-quote",anim:"fade",html:`<h1>AI 負責找，人負責判斷。</h1><ul class="gov"><li>原文證據</li><li>人工覆核</li><li>資料來源</li><li>版本紀錄</li><li>偏誤防範</li><li>資安治理</li><li class="st">申訴機制：${CFG.appeal}</li><li class="st">疑義處理：${CFG.doubt}</li></ul>`},
+ {f:G(8,2.9),t:G(8,3.95),cls:"t-side",anim:"drift",html:`<p class="kick">高通候選家族 · 一件真實專利</p><h2>${DEMO.pn}</h2><p>${DEMO.title}（最早優先權 ${DEMO.prio}）。接下來把專利號與請求項 1 直接帶入檢測工具，跳到候選對應章節 ${DEMO.chShow}。</p>`},
+ {f:G(8,3.95),t:G(8,4.75),cls:"t-quote",anim:"fade",html:`<h1>AI 負責找，人負責判斷。</h1><p class="backtest">事後回測：Nokia 案件 EP2774375——以已知訴訟專利回頭檢驗，不是事前預測。</p><ul class="gov"><li>原文證據</li><li>人工覆核</li><li>資料來源</li><li>版本紀錄</li><li>偏誤防範</li><li>資安治理</li><li class="st">申訴機制：${CFG.appeal}</li><li class="st">疑義處理：${CFG.doubt}</li></ul>`},
  {f:G(9,.55),t:G(9,1.5),cls:"t-rise",anim:"rise",html:`<p class="kick">第九幕 · 公共價值</p><h2>已投入智慧局業務運作。</h2>`},
  {f:G(9,1.5),t:G(9,2.25),cls:"t-rise",anim:"rise",html:`<h2>審查官自主開發，零委外預算。</h2>`},
  {f:G(9,2.25),t:G(9,3.1),cls:"t-rise",anim:"rise",html:`<h2><span class="plan">規劃中</span>VVC、5G 與跨機關模組移轉。</h2>`},
@@ -154,7 +165,7 @@ const METRICS=[
 const LABELS=[];
 SHAPE_INFO.STRATA.forEach((n,i)=>{const names=["原始專利號（2026/03/26）","去重＋專利組織歸併（65 國）","前 20 大國家（85.4%）","排除 EPO 會員國、修正案號","DI 申請編號（分析母數）"];
   LABELS.push({f:G(2,1.75+i*.42),t:G(2,4.6),key:"strata",world:true,pt:[SHAPE_INFO.STRATA_R[i]+.35,SHAPE_INFO.STRATA_Y[i],0],html:`<b>${fmt(n)}</b><span>${names[i]}</span>`,cls:"lb-strata"})});
-LABELS.push({f:G(8,3.95),t:G(8,4.55),key:"whaleLight",swim:true,pt:SHAPE_INFO.ORB,html:`<b>EP2774375</b>`,cls:"lb-esca"});
+LABELS.push({f:G(8,3.95),t:G(8,4.55),key:"whaleLight",swim:true,pt:SHAPE_INFO.ORB,html:`<b>高通候選家族</b>`,cls:"lb-esca"});
 
 /* ---- 講稿（只出現在講者視窗，不上投影） ---- */
 const NOTES=[
@@ -165,8 +176,8 @@ const NOTES=[
  "全場高潮。金色鸚鵡螺展開成土星環儀。Phase 2：約 1,300 件高純度核心；Phase 3：以核心為錨點，沿引用網路（B）與標準提案人（A）向外輻射，7 個 Unit 合計 4,407；Phase 4：去重後 3,044。可按 ] 或 → 逐階推進，讓原始字幕與鏡頭說話。",
  "同一批魚由土星變形為池子漩渦。揭曉：從 0 到 3,044 個候選專利家族；其中 251 筆被引 51 次以上，列為優先查核。務必說：引用次數不代表必要性。可按 I 讓評審滑鼠指到魚上看真實公告號。三星等池內魚群為示意。",
  "回到明亮的水面下，像科學展覽。逐一講指標並同時講清楚它「不是」什麼：89.2% 是公開清單回測辨識率，不是法律上的必要性；88% 是黃金集八維度評分精確率，不是 3,044 件的真實必要率；三星約 56% 要分開講。（正式上台前確認已依完整版報告核對。）",
- "資料雲收斂成一條鯨鯊，牠追著前方一點金色的光游動——那一點光就是 EP2774375。這是 Nokia 案件的事後回測——不是事前預測。帶出「AI 負責找，人負責判斷」，以及原文證據、人工覆核、資料來源、版本紀錄、偏誤防範、資安治理；申訴與疑義處理請依實際狀態說明已建立或規劃中。光點展開後進入檢測工具實機。",
+ "資料雲收斂成一條鯨鯊，牠前方游著一個高通專利號 US9237356B2（參考圖片清單建構），是 3,044 個候選家族之一。光點打開後，檢測工具已自動帶入專利號與請求項 1 原文，勾選候選對應章節 §8.3.2／§8.3.4 並跑出八維度分數，可現場改請求項重跑。帶出「AI 負責找，人負責判斷」，以及原文證據、人工覆核、資料來源、版本紀錄、偏誤防範、資安治理；Nokia 案件 EP2774375 是事後回測，不是事前預測。申訴與疑義處理請依實際狀態說明已建立或規劃中。",
  "海豚往水面上升：已投入業務運作、審查官自主開發、零委外預算；VVC、5G、跨機關移轉是規劃。鏡頭破水而出，收在「在下一次風險到來之前，讓臺灣產業先看見風險。」按 Enter 進入系統 Demo。"];
 
-window.PRESENT={ACTS,TOTAL,SHAPE_KEYS,CAM,PAL,PALT,TR,IRIS_C,FRAMES,HASH,TX,METRICS,LABELS,NOTES,CFG,G,fmt};
+window.PRESENT={DEMO,TOOLHASH,ACTS,TOTAL,SHAPE_KEYS,CAM,PAL,PALT,TR,IRIS_C,FRAMES,HASH,TX,METRICS,LABELS,NOTES,CFG,G,fmt};
 })();

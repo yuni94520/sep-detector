@@ -53,6 +53,10 @@ python3 tools/present_shapes.py 圖片資料夾
 
 會重新產生 `present/assets/shapes.js`。每隻動物的長度與厚度在 `present/shapes.js` 的 `IMGOPT`，游動參數在 `present/gl.js` 的 `motion()`。
 
+## 第八幕帶入檢測工具的專利
+
+鯨鯊前方的專利號與帶入工具的內容在 `present/acts.js` 的 `PRESENT_DEMO`（專利號、請求項原文、候選章節）。目前是高通 US9237356B2 請求項 1、§8.3.2／§8.3.4。工具出現時先顯示已帶入的內容，按下一步才執行檢測（工具會照常把這次結果記進本機的歷史與判斷資料庫）。
+
 ## 上台前要確認的設定（`present/acts.js` 最上方 `PRESENT_CFG`）
 
 - `metricsConfirmed`：第七幕的 72 小時、89.2%、88%、F1 85.5%、約 56% 以完整版報告與原始驗證紀錄核對後改成 `true`，畫面上的「待核對」標記才會消失。

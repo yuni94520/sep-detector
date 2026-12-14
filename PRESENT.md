@@ -7,7 +7,9 @@
 | 檔案 | 內容 |
 |---|---|
 | `present.html` | 發表頁骨架（載入順序：`demo/data/constants.js` → `present/*.js`） |
-| `present/shapes.js` | 粒子造型：座頭鯨（第一幕）、筆電、北極熊（第七幕）、鯨鯊與高通專利號（第八幕）、海豚（第九幕）由圖片轉成；沉積層、魚群、拖網、鸚鵡螺、資料雲、海雪為程式生成。鯨與北極熊真的在畫面中來回游；鯨鯊、海豚原地巡游、水往後流 |
+| `present/shapes.js` | 粒子造型：座頭鯨（第一幕）、筆電、鯨鯊與高通專利號（第八幕）、海豚（第九幕）由圖片轉成；沉積層、魚群、拖網、鸚鵡螺、資料雲、海雪為程式生成。鯨與鯊魚真的在畫面中來回游；鯨鯊、海豚原地巡游、水往後流 |
+| `present/anim.js` | 骨架動畫粒子（外掛，`window.ANIM_OK`）：第七幕鯊魚的身體動作是真實 3D 模型的游動動畫，每幀在 CPU 蒙皮後寫回粒子。拿掉這行 `<script>` 時鯊魚退回靜態造型 |
+| `present/assets/anim_shark.js` | 鯊魚模型烘焙出的表面取樣點與 48 格骨架動畫（由 `tools/present_anim.py` 產生，勿手改） |
 | `present/assets/shapes.js` | 動物圖片轉成的亮度與厚度資料（由 `tools/present_shapes.py` 產生，勿手改） |
 | `present/gl.js` | WebGL 繪製：水面與水下光線（反射、折射、Snell 窗、光束）、粒子變形、海雪與氣泡 |
 | `present/acts.js` | **九幕腳本**：時間軸、鏡頭、文字、講稿、可調設定 `PRESENT_CFG` |
@@ -78,3 +80,16 @@ python3 tools/present_shapes.py 圖片資料夾
 - 粒子數量都是示意；第二幕沉積層的「環面積」依筆數比例。
 - 原始動畫不重畫、不複製：發表頁只是把同一個 `demo/ocean.html` 放在粒子畫布下方，以網址 # 參數切換分頁與階段。
 - 全頁只有一個 WebGL 畫布、一個原始動畫 iframe、一個工具 iframe，捲動不會重複建立。
+
+## 鯊魚模型（第七幕）
+
+身體動作來自 3D 模型 “Animated Swimming Great White Shark Loop”，作者 LasquetiSpice（https://sketchfab.com/LasquetiSpice），授權 CC BY 4.0（可商用、須署名）。頁面第七幕左下角已有署名，請勿移除。
+
+換模型或重新烘焙：
+
+```
+npx @gltf-transform/cli dequantize 模型.glb 模型_dq.glb      # 模型有 meshopt 壓縮時先解開
+python3 tools/present_anim.py 模型_dq.glb shark Swimming 32000 48 "署名文字"
+```
+
+參數依序為：模型檔、名稱、動畫名稱、取樣點數、每圈格數。需要 `pip install pygltflib pillow numpy`。

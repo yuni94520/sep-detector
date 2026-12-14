@@ -150,3 +150,6 @@ html.calm .tx{transition:none}
 }
 /* 第三幕：數字疊在原始「四大洋全景」上方時的暗化底 */
 .t-num::before{content:"";position:absolute;inset:-35% -14% -35% -45%;z-index:-1;background:radial-gradient(closest-side,rgba(2,10,20,.62),rgba(2,10,20,0))}
+
+/* 第七幕鯊魚模型的 CC BY 4.0 署名 */
+.tx.t-credit{left:28px;bottom:18px;max-width:46vw}.tx.t-credit p{font:400 11px/1.4 var(--fm);letter-spacing:.04em;margin:0;opacity:.55}

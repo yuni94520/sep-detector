@@ -59,7 +59,7 @@ function imgShape(name,N,o,seed){const d=imgData(name);if(!d)return null;const{w
     const z=(r()<.5?-1:1)*dep*(inner?r():1)*zk;const l=L[i]/255;
     out.set([(x-.5)*o.len,(oy-y)*h*sc,z,Math.min(.93,.06+.9*Math.pow(l,1.15))],k*4)}
   return out}
-const IMGOPT={whale:{len:12,thick:.9},dolphin:{len:9,thick:.9},whaleshark:{len:12,thick:.85},polarbear:{len:9,thick:.8},jelly:{len:6.8,thick:.55,origin:"rim",edge:.6},laptop:{len:6.6,thick:.12,edge:1.2}};
+const IMGOPT={whale:{len:12,thick:.9},dolphin:{len:9,thick:.9},whaleshark:{len:12,thick:.85},jelly:{len:6.8,thick:.55,origin:"rim",edge:.6},laptop:{len:6.6,thick:.12,edge:1.2}};
 function fromImg(name,N,fallback,seed){const s=imgShape(name,N,IMGOPT[name],seed);return s||fallback(N)}
 
 /* ---------- 鯨鯊與前方的高通專利號（第八幕）：鯨鯊追著由金色粒子組成的專利號游動 ----------
@@ -154,7 +154,8 @@ function nautilus(N){
 function snow(N){return build(N,133,[[1,r=>[gauss(r)*9,gauss(r)*6,gauss(r)*9,.1+.25*r()]]])}
 
 const whale=N=>fromImg("whale",N,whaleProc,11),jelly=N=>fromImg("jelly",N,jellyProc,22),laptop=N=>fromImg("laptop",N,laptopProc,77);
-const dolphin=N=>fromImg("dolphin",N,whaleProc,161),polarbear=N=>fromImg("polarbear",N,whaleProc,171);
-window.SHAPES={whale,whaleLight,dolphin,polarbear,jelly,school,net,laptop,strata,cloud,nautilus,snow};
+const dolphin=N=>fromImg("dolphin",N,whaleProc,161);
+const shark=N=>fromImg("whaleshark",N,whaleProc,181);   /* 靜態備援：anim.js 不在時用；有 anim.js 時換成真實游動動畫 */
+window.SHAPES={whale,whaleLight,dolphin,shark,jelly,school,net,laptop,strata,cloud,nautilus,snow};
 window.SHAPE_INFO={STRATA,STRATA_Y,STRATA_R,ORB};
 })();

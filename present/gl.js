@@ -36,15 +36,23 @@ vec3 above(vec3 ro,vec3 d){if(d.y>-.0008)return sky(d);float t=-ro.y/d.y;vec3 p=
   float sp=pow(max(dot(reflect(d,n),normalize(SUN)),0.),220.)*1.6;vec3 c=mix(body+sss,rf,fr)+sp*vec3(1.,.95,.84);
   return mix(c,SKY_H,clamp(t/200.,0.,1.)*.85);}
 vec3 fogC(float dp,float dy){float k=clamp(dp/48.,0.,1.);vec3 c0=vec3(.66,.86,.82),c1=vec3(.19,.49,.46),c2=vec3(.03,.14,.125),c3=vec3(.008,.045,.04);
-  vec3 c=k<.3?mix(c0,c1,k/.3):k<.65?mix(c1,c2,(k-.3)/.35):mix(c2,c3,(k-.65)/.35);return c*(.74+.42*smoothstep(-.7,.95,dy));}
+  vec3 c=k<.3?mix(c0,c1,k/.3):k<.65?mix(c1,c2,(k-.3)/.35):mix(c2,c3,(k-.65)/.35);return c*(.58+.62*smoothstep(-.8,.95,dy));}
+/* god rays: march the view ray; each sample looks up where its sunlight entered the wavy surface (refracted sun is steeper),
+   so shafts are fixed in the world, run parallel to the light and parallax when the camera moves. */
+const vec3 LDN=vec3(-.19,-1.,.39);
+float shaftN(vec2 q,float t){float a=sin(q.x*.42+sin(q.y*.31+t*.21)*1.7+t*.17)*sin(q.y*.37-t*.15+sin(q.x*.29-t*.11)*1.4);return pow(max(a,0.),3.)+.35*pow(max(sin(q.x*1.1-q.y*.7+t*.3),0.),6.);}
+float shafts(vec3 ro,vec3 d){float acc=0.;float n=uLite>.5?4.:9.;float L=4.2*9./n;float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);
+  for(int i=0;i<9;i++){if(float(i)>=n)break;float s=(float(i)+j)*L;vec3 p=ro+d*s;if(p.y>-.05)break;vec2 e=p.xz-LDN.xz*(p.y/LDN.y);
+    acc+=shaftN(e*.55,uTime)*exp(p.y*.065)*exp(-s*.028);}
+  return acc*L*.075;}
 vec3 below(vec3 ro,vec3 d){float dp=-ro.y;vec3 c=fogC(dp,d.y);
   if(d.y>0.){float t=-ro.y/d.y;vec3 p=ro+d*t;vec2 q=p.xz*.32;
     float ca=abs(sin(q.x*3.+uTime*.7+sin(q.y*2.1+uTime*.5))*sin(q.y*2.7-uTime*.6+sin(q.x*1.7+uTime*.3)));ca=pow(ca,.6);
-    float win=smoothstep(.60,.70,d.y);vec3 surf=mix(fogC(0.,1.)*1.04,vec3(.97,.985,.955),win)+ca*.14*win;
+    float wob=.018*sin(p.x*1.3+uTime*1.1)+.012*sin(p.z*1.9-uTime*1.4);float win=smoothstep(.635,.675,d.y+wob);
+    vec3 tir=fogC(dp+10.,-d.y)*.95+ca*.05;vec3 surf=mix(tir,vec3(.97,.985,.955),win)+ca*.14*win;
     float vis=exp(-t*.03)*exp(-dp*.05);c=mix(c,surf,vis*smoothstep(0.,.1,d.y));
-    c+=vec3(1.,.98,.92)*smoothstep(.66,.70,d.y)*smoothstep(.74,.70,d.y)*.3*vis;}
-  float az=atan(d.x,d.z);float sh=(.5+.5*sin(az*23.+sin(uTime*.17)*2.))*(.5+.5*sin(az*9.-uTime*.13+1.7))*(.6+.4*sin(az*41.+uTime*.3));
-  float w=smoothstep(-.5,.75,d.y)*exp(-dp*.045)*(1.-uLite*.5);c+=vec3(.86,.97,.92)*pow(sh,2.6)*w*.26;
+    c+=vec3(1.,.98,.92)*smoothstep(.645,.67,d.y+wob)*smoothstep(.70,.67,d.y+wob)*.3*vis;}
+  c+=vec3(.86,.97,.92)*shafts(ro,d)*(1.-uLite*.35);
   return c;}
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 uv=gl_FragCoord.xy/uRes*2.-1.;vec3 d=normalize(uF+uR*uv.x*uTan*uAsp+uU*uv.y*uTan);float cy=uCam.y;vec3 col;
@@ -133,6 +141,10 @@ void main(){float t=uTime;
   float a=uAlpha*(.45+.55*aRnd.z)/(1.+blur*blur*5.);a*=.82+.18*sin(t*2.1+aRnd.w*40.);a*=1.-uSpot*.78*(1.-hi);
   if(uCamY>0.&&p.y<0.){a*=.30*exp(p.y*.07);col=mix(col,vec3(.08,.32,.3),.55);}
   if(uCamY<0.&&p.y>.3)a*=.12;
+  if(uCamY<0.&&hi<.5){float dep=max(-p.y,0.);
+    vec2 cq=p.xz*.45;float ca=abs(sin(cq.x*2.3+t*.8+sin(cq.y*1.7+t*.6))*sin(cq.y*2.1-t*.7+sin(cq.x*1.3+t*.4)));ca=ca*ca*ca;
+    float top=clamp(mix(lf.y,lt.y,m)*.35+.5,0.,1.);col+=col*ca*top*top*exp(-dep*.09)*1.1;
+    vec3 ab=exp(-vec3(.03,.009,.004)*(dep*.8+dz*.6));col*=ab;col=mix(col,vec3(dot(col,vec3(.3,.5,.2))),.25)*1.05;}
   float fg=1.-exp(-dz*uFogK);a*=1.-fg*.85;col=mix(col,uFog,fg*uOcc);
   vCol=vec4(col,a);vSoft=blur;}`;
 const PT_FS=`precision highp float;varying vec4 vCol;varying float vSoft;uniform float uOcc;

@@ -59,6 +59,7 @@ function swimJS(p,t,A,loop,V=.9,P=0){if(A<=0)return p.slice();
   [y,z]=[y*Math.cos(bank)-z*Math.sin(bank),y*Math.sin(bank)+z*Math.cos(bank)];[x,y]=[x*Math.cos(pit)-y*Math.sin(pit),x*Math.sin(pit)+y*Math.cos(pit)];
   [x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),-x*Math.sin(yaw)+z*Math.cos(yaw)];return[x+c[0],y+c[1],z+c[2]]}
 /* 水往後流：游動中的動物原地巡游，海雪與氣泡以牠的巡航速度往反方向流過鏡頭（世界單位／秒，動畫用，比真實慢） */
+ST.bake13=window.ANIM_OK&&window.PRESENT_ANIM&&PRESENT_ANIM.whaleshark?1:0;   /* 鯨鯊身體動作改由影片驅動時，著色器不再加程式擺動 */
 const CRUISE={2:.35,13:.9,15:1.3,18:1.3};   /* 原地巡游的動物（鯨鯊、海豚）用水往後流表現前進；鯨與鯊魚真的在畫面中來回游 */let flowOff=[0,0,0];
 function flowStep(sh,dt){const k=sh.m<.5?sh.f.k:sh.t.k,v=CRUISE[k]||0;if(!v||ST.paused)return;const x=sh.m<.5?sh.xF:sh.xT;
   const dir=k===2?[0,1,0]:[Math.cos(x.ry)*Math.cos(x.rz),Math.sin(x.rz),-Math.sin(x.ry)*Math.cos(x.rz)];for(let i=0;i<3;i++)flowOff[i]-=dir[i]*v*dt*(ST.calm?.4:1)}
@@ -143,7 +144,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.pause
     const focus=Math.hypot(cam.look[0]-cam.pos[0],cam.look[1]-cam.pos[1],cam.look[2]-cam.pos[2]);
     g.render({cam,time:ST.time,bgAlpha:bgA,iris,lite:ST.lite,ambAlpha:track(TR.amb,T)*(ST.calm?.5:1),ambTint:cam.pos[1]>-9?[.92,1,.97]:[.75,.95,.9],flowOff,focus,
       ptAlpha:ptA*pal.al,shade:pal.shade,mF:modelOf(sh.xF),mT:modelOf(sh.xT),kF:sh.f.k,kT:sh.t.k,morph:sh.m,dof:track(TR.dof,T)*(ST.lite?.5:1),size:pal.size*(ST.lite?1.6:1)*(mob?1.15:1),
-      turb:ST.calm?0:track(TR.turb,T),swimA:track(TR.swimA,T),swimLoop:track(TR.swimLoop,T),swimV:track(TR.swimV,T),swimPitch:track(TR.swimPitch,T),spot:track(TR.spot,T),fogK:pal.fogK,occ:pal.occ,mouse:mw,mouseOn,colA:pal.a,colB:pal.b,colC:pal.c,fog:fogJS(-cam.pos[1])})}
+      turb:ST.calm?0:track(TR.turb,T),swimA:track(TR.swimA,T),swimLoop:track(TR.swimLoop,T),swimV:track(TR.swimV,T),swimPitch:track(TR.swimPitch,T),bake:ST.bake13,spot:track(TR.spot,T),fogK:pal.fogK,occ:pal.occ,mouse:mw,mouseOn,colA:pal.a,colB:pal.b,colC:pal.c,fog:fogJS(-cam.pos[1])})}
   if(!ST.glOK){const c=cam.pos[1]>0?[.95,.94,.9]:fogJS(-cam.pos[1]);const rgb=c.map(v=>Math.round(v*255)).join(',');$('#stage').style.background=`radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.18),transparent 60%),rgb(${rgb})`}
   /* 文字色：亮場景用墨綠，深場景與原始動畫上方用珍珠白 */
   const dp=-cam.pos[1];const dark=(fr&&irisV>=1)||(ptA>.5&&bgA<.5)||(cam.pos[1]<0&&dp>6.5);if(dark!==uiInkDark){document.documentElement.classList.toggle('ink-dark',dark);uiInkDark=dark}

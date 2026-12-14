@@ -11,6 +11,7 @@
 | `present/anim.js` | 真實動作粒子（外掛，`window.ANIM_OK`）：第一幕座頭鯨的身體動作來自游泳影片逐格追蹤，第七幕鯊魚來自 3D 模型的骨架動畫；每幀在 CPU 算出位置後寫回粒子。拿掉這行 `<script>` 時退回靜態造型 |
 | `present/assets/anim_shark.js` | 鯊魚模型烘焙出的表面取樣點與 48 格骨架動畫（由 `tools/present_anim.py` 產生，勿手改） |
 | `present/assets/anim_dolphin.js` | 第九幕海豚影片（Gemini Veo 生成，從下方仰看、頭朝上，第 12–118 格）追蹤出的粒子軌跡（`ROT=cw python3 tools/present_video.py …` 產生，勿手改） |
+| `present/assets/anim_whaleshark.js` | 第八幕鯨鯊影片（Gemini Veo 生成，第 24–185 格＝兩次擺尾）追蹤出的粒子軌跡；前方專利號粒子不動，頭部高度自動對齊專利號（勿手改） |
 | `present/assets/anim_humpback.js` | 座頭鯨影片（Gemini Veo 生成，第 24–105 格＝一個擺尾週期）追蹤出的粒子軌跡，以主成分壓縮（由 `tools/present_video.py` 產生，勿手改） |
 | `present/assets/shapes.js` | 動物圖片轉成的亮度與厚度資料（由 `tools/present_shapes.py` 產生，勿手改） |
 | `present/gl.js` | WebGL 繪製：水面與水下光線（反射、折射、Snell 窗、光束）、粒子變形、海雪與氣泡 |

@@ -65,7 +65,7 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes*2.-1.;vec3 d=normalize(uF+uR*uv.x*uTan*
   gl_FragColor=vec4(col*a,a);}`;
 
 /* 粒子著色器。游動參數依 GPT 整理的生物力學文獻值（座頭鯨 0.24 Hz、海月水母 1.282 秒週期、鸚鵡螺剛體噴射 1.51 Hz…），
-   未有文獻者（海豚、鯨鯊）為估計值；16 鯊魚的身體動作來自真實 3D 模型的骨架動畫（anim.js），這裡只負責整隻游動路線。kind：1 座頭鯨 2 水母 5 魚群 6 沉積層 7 資料雲 9 拖網 10 筆電 11 鸚鵡螺 12 海雪 13 鯨鯊 14 北極熊（已不用）15 海豚 16 鯊魚 17 座頭鯨（影片動作）。
+   未有文獻者（海豚、鯨鯊）為估計值；16 鯊魚的身體動作來自真實 3D 模型的骨架動畫（anim.js），這裡只負責整隻游動路線。kind：1 座頭鯨 2 水母 5 魚群 6 沉積層 7 資料雲 9 拖網 10 筆電 11 鸚鵡螺 12 海雪 13 鯨鯊 14 北極熊（已不用）15 海豚 16 鯊魚 17 座頭鯨（影片動作）18 海豚（影片動作，從下方仰看往上游）。
    swim()：動物真的在畫面中游動：沿一條橫向環路前進，到盡頭側傾、轉身再游回來（uSwimA＝橫向游動範圍）；app.js 的 swimJS() 與它相同。著色器內只寫 ASCII 註解。 */
 const PT_VS=`precision highp float;
 attribute vec4 aFrom,aTo,aRnd;
@@ -78,7 +78,7 @@ float K(float k,float v){return 1.-step(.5,abs(k-v));}
 float bw(float x,float L,float f,float lam,float at,float t){float s=clamp((L*.5-x)/L,0.,1.);return L*(.002+at*pow(s,2.6))*sin(6.2832*(f*t-s/lam));}
 vec3 motion(vec3 p,float k,float g,float t){
   if(k<.5)return p;
-  if(K(k,16.)+K(k,17.)>0.)return p;   /* body motion baked from a real animation (anim.js) */
+  if(K(k,16.)+K(k,17.)+K(k,18.)>0.)return p;   /* body motion baked from a real animation (anim.js) */
   if(K(k,1.)>0.){/* humpback: dorsoventral, 0.24 Hz, tail 0.12 BL, lambda 1.4 BL; fluke pitch 20 deg, -75 deg phase */
     float L=12.,f=.24,s=clamp((L*.5-p.x)/L,0.,1.);float ph=6.2832*(f*t-s/1.4);p.y+=L*(.002+.12*pow(s,2.6))*sin(ph);
     float x0=-4.4;if(p.x<x0){float th=.349*sin(ph-1.309);p.y+=(p.x-x0)*tan(th)*.8;}p.y+=sin(t*.35)*.12;return p;}
@@ -125,7 +125,7 @@ vec3 tint(float k,float g){if(K(k,5.)>0.){float h=fract(g*7.37);return mix(uColA
 vec3 curl(vec3 p){return vec3(sin(p.y*1.3+uTime*.3)+sin(p.z*.9),sin(p.z*1.1-uTime*.25)+sin(p.x*.8),sin(p.x*1.2+uTime*.2)+sin(p.y*.7));}
 void main(){float t=uTime;
   vec3 lf=motion(aFrom.xyz,uKF,aFrom.w,t),lt=motion(aTo.xyz,uKT,aTo.w,t);
-  float swF=K(uKF,1.)+K(uKF,13.)+K(uKF,14.)+K(uKF,15.)+K(uKF,16.)+K(uKF,17.),swT=K(uKT,1.)+K(uKT,13.)+K(uKT,14.)+K(uKT,15.)+K(uKT,16.)+K(uKT,17.);
+  float swF=K(uKF,1.)+K(uKF,13.)+K(uKF,14.)+K(uKF,15.)+K(uKF,16.)+K(uKF,17.)+K(uKF,18.),swT=K(uKT,1.)+K(uKT,13.)+K(uKT,14.)+K(uKT,15.)+K(uKT,16.)+K(uKT,17.)+K(uKT,18.);
   vec3 sf=swF>0.?swim(lf,t):lf,st=swT>0.?swim(lt,t):lt;
   vec3 wf=(uMF*vec4(sf,1.)).xyz,wt=(uMT*vec4(st,1.)).xyz;
   float bub=0.;if(K(uKF,1.)+K(uKF,17.)>0.&&uCamY<0.&&aFrom.x>3.&&aFrom.y>.2&&aRnd.y>.992){float per=4.2;float u=fract(t/per+floor(aRnd.w*3.)/3.+aRnd.x*.05);float tb=t-u*per;
@@ -144,7 +144,7 @@ void main(){float t=uTime;
   float a=uAlpha*(.45+.55*aRnd.z)/(1.+blur*blur*5.);a*=.82+.18*sin(t*2.1+aRnd.w*40.);a*=1.-uSpot*.78*(1.-hi);
   if(uCamY>0.&&p.y<0.){a*=.30*exp(p.y*.07);col=mix(col,vec3(.08,.32,.3),.55);}
   if(uCamY<0.&&p.y>.3)a*=.12;
-  float an=K(k,1.)+K(k,13.)+K(k,14.)+K(k,15.)+K(k,16.)+K(k,17.);
+  float an=K(k,1.)+K(k,13.)+K(k,14.)+K(k,15.)+K(k,16.)+K(k,17.)+K(k,18.);
   if(uCamY<0.&&hi<.5){float dep=max(-p.y,0.);
     vec2 cq=p.xz*.45;float ca=abs(sin(cq.x*2.3+t*.8+sin(cq.y*1.7+t*.6))*sin(cq.y*2.1-t*.7+sin(cq.x*1.3+t*.4)));ca=ca*ca*ca;
     float top=clamp(mix(lf.y,lt.y,m)*.35+.5,0.,1.);col+=col*ca*top*top*exp(-dep*.09)*1.1;col*=mix(1.,mix(.68,1.15,top),an);

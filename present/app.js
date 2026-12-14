@@ -59,7 +59,7 @@ function swimJS(p,t,A,loop,V=.9,P=0){if(A<=0)return p.slice();
   [y,z]=[y*Math.cos(bank)-z*Math.sin(bank),y*Math.sin(bank)+z*Math.cos(bank)];[x,y]=[x*Math.cos(pit)-y*Math.sin(pit),x*Math.sin(pit)+y*Math.cos(pit)];
   [x,z]=[x*Math.cos(yaw)+z*Math.sin(yaw),-x*Math.sin(yaw)+z*Math.cos(yaw)];return[x+c[0],y+c[1],z+c[2]]}
 /* 水往後流：游動中的動物原地巡游，海雪與氣泡以牠的巡航速度往反方向流過鏡頭（世界單位／秒，動畫用，比真實慢） */
-const CRUISE={2:.35,13:.9,15:1.3};   /* 原地巡游的動物（鯨鯊、海豚）用水往後流表現前進；鯨與鯊魚真的在畫面中來回游 */let flowOff=[0,0,0];
+const CRUISE={2:.35,13:.9,15:1.3,18:1.3};   /* 原地巡游的動物（鯨鯊、海豚）用水往後流表現前進；鯨與鯊魚真的在畫面中來回游 */let flowOff=[0,0,0];
 function flowStep(sh,dt){const k=sh.m<.5?sh.f.k:sh.t.k,v=CRUISE[k]||0;if(!v||ST.paused)return;const x=sh.m<.5?sh.xF:sh.xT;
   const dir=k===2?[0,1,0]:[Math.cos(x.ry)*Math.cos(x.rz),Math.sin(x.rz),-Math.sin(x.ry)*Math.cos(x.rz)];for(let i=0;i<3;i++)flowOff[i]-=dir[i]*v*dt*(ST.calm?.4:1)}
 function orbWorld(T){const key=SHAPE_KEYS.find(k=>k.s==="whaleLight");const x=T<=key.t1?lerpX(key.a,key.b,clamp((T-key.t0)/(key.t1-key.t0))):key.b;

@@ -4,6 +4,7 @@
      模型 “Animated Swimming Great White Shark Loop” by LasquetiSpice，CC BY 4.0（頁面第七幕有署名）。
    - 座頭鯨（第一幕，kind 17）：側面游泳影片（Gemini Veo 生成）逐格追蹤的一個擺尾週期，
      由 tools/present_video.py 產生（"pca" 格式：平均形狀＋幾個主成分形狀，每格只存係數）。
+   - 海豚（第九幕，kind 18）：同上，從下方仰看、頭朝上往水面游的影片。
    沒有資料檔或拿掉這行 <script> 時，退回 shapes.js 的靜態造型，頁面照常運作。 */
 window.ANIM_OK=true;
 (function(){
@@ -50,5 +51,7 @@ window.ANIM_OK=true;
   if(window.SHAPES){
     const fs=SHAPES.shark||SHAPES.whale;SHAPES.shark=N=>animShape("shark",N,{len:10},fs);
     /* 座頭鯨：影片一個擺尾週期 3.4 秒，放慢到文獻的 0.24 Hz（約 4.2 秒一次） */
+    /* 海豚：從下方仰看、頭朝上的游泳影片（3.5 次擺尾 4.4 秒，約 0.8 Hz） */
+    const fd=SHAPES.dolphin;SHAPES.dolphinV=N=>animShape("dolphin",N,{len:9,thick:1,jit:.006},fd);
     const fh=SHAPES.whale;SHAPES.humpback=N=>animShape("humpback",N,{len:12,thick:1,rate:3.375/4.17,jit:.006},fh);}
 })();

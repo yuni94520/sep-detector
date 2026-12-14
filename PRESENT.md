@@ -10,6 +10,7 @@
 | `present/shapes.js` | 粒子造型：座頭鯨（第一幕）、筆電、鯨鯊與高通專利號（第八幕）、海豚（第九幕）由圖片轉成；沉積層、魚群、拖網、鸚鵡螺、資料雲、海雪為程式生成。鯨與鯊魚真的在畫面中來回游；鯨鯊、海豚原地巡游、水往後流 |
 | `present/anim.js` | 真實動作粒子（外掛，`window.ANIM_OK`）：第一幕座頭鯨的身體動作來自游泳影片逐格追蹤，第七幕鯊魚來自 3D 模型的骨架動畫；每幀在 CPU 算出位置後寫回粒子。拿掉這行 `<script>` 時退回靜態造型 |
 | `present/assets/anim_shark.js` | 鯊魚模型烘焙出的表面取樣點與 48 格骨架動畫（由 `tools/present_anim.py` 產生，勿手改） |
+| `present/assets/anim_dolphin.js` | 第九幕海豚影片（Gemini Veo 生成，從下方仰看、頭朝上，第 12–118 格）追蹤出的粒子軌跡（`ROT=cw python3 tools/present_video.py …` 產生，勿手改） |
 | `present/assets/anim_humpback.js` | 座頭鯨影片（Gemini Veo 生成，第 24–105 格＝一個擺尾週期）追蹤出的粒子軌跡，以主成分壓縮（由 `tools/present_video.py` 產生，勿手改） |
 | `present/assets/shapes.js` | 動物圖片轉成的亮度與厚度資料（由 `tools/present_shapes.py` 產生，勿手改） |
 | `present/gl.js` | WebGL 繪製：水面與水下光線（反射、折射、Snell 窗、光束）、粒子變形、海雪與氣泡 |
@@ -97,7 +98,7 @@ python3 tools/present_anim.py 模型_dq.glb shark Swimming 32000 48 "署名文�
 
 ## 影片轉粒子（第一幕座頭鯨）
 
-影片要求：純黑背景、正側面、頭朝右、動物原地游（不移出畫面）、鏡頭固定、整隻在畫面內、沒有氣泡水花。先找出一個完整擺尾週期的起訖格（起訖兩格姿勢相同），再執行：
+影片要求：純黑背景、頭朝右（頭朝上的影片加 `ROT=cw`）、動物原地游（不移出畫面）、鏡頭固定、整隻在畫面內、沒有氣泡水花。先找出一個完整擺尾週期的起訖格（起訖兩格姿勢相同），再執行：
 
 ```
 python3 tools/present_video.py 影片.mp4 humpback 24 105 16000 8 48 "署名文字"

@@ -24,7 +24,9 @@ cap = cv2.VideoCapture(src); fps = cap.get(cv2.CAP_PROP_FPS) or 24; frames = []
 while True:
     ok, f = cap.read()
     if not ok: break
-    frames.append(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY))
+    g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
+    if __import__('os').environ.get('ROT') == 'cw': g = cv2.rotate(g, cv2.ROTATE_90_CLOCKWISE)   # ROT=cw: video with the head pointing up
+    frames.append(g)
 seg = frames[A:B + 1]; H, W = seg[0].shape
 
 SPLASH = __import__("os").environ.get("MASK") == "splash"   # MASK=splash: drop bright white water splashes around the body

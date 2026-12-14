@@ -71,7 +71,7 @@ const PT_VS=`precision highp float;
 attribute vec4 aFrom,aTo,aRnd;
 uniform mat4 uProj,uView,uMF,uMT;uniform float uKF,uKT,uMorph,uTime,uScale,uFocus,uDof,uSize,uAlpha,uTurb,uSpot,uCamY,uFogK,uOcc;
 uniform vec3 uMouse,uColA,uColB,uColC,uFog;uniform float uMouseOn,uShade,uSwimA,uSwimLoop,uSwimV,uSwimPitch;
-varying vec4 vCol;varying float vSoft;
+varying vec4 vCol;varying float vSoft,vBub;
 vec2 rot(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
 float K(float k,float v){return 1.-step(.5,abs(k-v));}
 /* body wave along x (head +x, tail -x). L body length, f Hz, lam wavelength in BL, at tail amplitude in BL. Returns displacement in world units. */
@@ -127,6 +127,8 @@ void main(){float t=uTime;
   float swF=K(uKF,1.)+K(uKF,13.)+K(uKF,14.)+K(uKF,15.),swT=K(uKT,1.)+K(uKT,13.)+K(uKT,14.)+K(uKT,15.);
   vec3 sf=swF>0.?swim(lf,t):lf,st=swT>0.?swim(lt,t):lt;
   vec3 wf=(uMF*vec4(sf,1.)).xyz,wt=(uMT*vec4(st,1.)).xyz;
+  float bub=0.;if(K(uKF,1.)>0.&&uCamY<0.&&aFrom.x>2.&&aFrom.y>.2&&aRnd.y>.968){float per=4.2;float u=fract(t/per+floor(aRnd.w*3.)/3.+aRnd.x*.05);float tb=t-u*per;
+    wf=(uMF*vec4(swim(motion(aFrom.xyz,uKF,aFrom.w,tb),tb),1.)).xyz+vec3(sin(u*9.+aRnd.w*30.)*.25*u,u*u*4.5+u*.6,cos(u*7.+aRnd.x*20.)*.2*u);bub=u;}
   float d0=aRnd.x*.42;float m=smoothstep(d0,d0+.58,uMorph);vec3 p=mix(wf,wt,m);float env=sin(3.14159*m);
   p+=env*(curl(p*.13+aRnd.w*3.)*1.6+vec3(1.4,.6,-.5))*uTurb;
   vec3 dm=p-uMouse;float dd=dot(dm,dm);p+=normalize(dm+1e-4)*uMouseOn*1.35*exp(-dd*.16);
@@ -141,14 +143,17 @@ void main(){float t=uTime;
   float a=uAlpha*(.45+.55*aRnd.z)/(1.+blur*blur*5.);a*=.82+.18*sin(t*2.1+aRnd.w*40.);a*=1.-uSpot*.78*(1.-hi);
   if(uCamY>0.&&p.y<0.){a*=.30*exp(p.y*.07);col=mix(col,vec3(.08,.32,.3),.55);}
   if(uCamY<0.&&p.y>.3)a*=.12;
+  float an=K(k,1.)+K(k,13.)+K(k,14.)+K(k,15.);
   if(uCamY<0.&&hi<.5){float dep=max(-p.y,0.);
     vec2 cq=p.xz*.45;float ca=abs(sin(cq.x*2.3+t*.8+sin(cq.y*1.7+t*.6))*sin(cq.y*2.1-t*.7+sin(cq.x*1.3+t*.4)));ca=ca*ca*ca;
-    float top=clamp(mix(lf.y,lt.y,m)*.35+.5,0.,1.);col+=col*ca*top*top*exp(-dep*.09)*1.1;
+    float top=clamp(mix(lf.y,lt.y,m)*.35+.5,0.,1.);col+=col*ca*top*top*exp(-dep*.09)*1.1;col*=mix(1.,mix(.68,1.15,top),an);
     vec3 ab=exp(-vec3(.03,.009,.004)*(dep*.8+dz*.6));col*=ab;col=mix(col,vec3(dot(col,vec3(.3,.5,.2))),.25)*1.05;}
   float fg=1.-exp(-dz*uFogK);a*=1.-fg*.85;col=mix(col,uFog,fg*uOcc);
-  vCol=vec4(col,a);vSoft=blur;}`;
-const PT_FS=`precision highp float;varying vec4 vCol;varying float vSoft;uniform float uOcc;
+  if(bub>0.){float bw2=(1.-m);col=mix(col,vec3(.82,.95,1.)*.9,bw2);a*=mix(1.,smoothstep(0.,.08,bub)*(1.-bub)*1.3,bw2);gl_PointSize=min(gl_PointSize*mix(1.,2.2+bub*2.6,bw2),64.);}
+  vCol=vec4(col,a);vSoft=max(blur,.45*an*step(uCamY,0.));vBub=bub>0.?1.-m:0.;}`;
+const PT_FS=`precision highp float;varying vec4 vCol;varying float vSoft,vBub;uniform float uOcc;
 void main(){vec2 c=gl_PointCoord-.5;float r=length(c)*2.;if(r>1.)discard;float a=smoothstep(1.,.15,r);a*=a;a+=.55*smoothstep(.38,0.,r)*(1.-min(vSoft,1.));
+  if(vBub>0.){float ring=smoothstep(.55,.82,r)*smoothstep(1.,.86,r)+.9*smoothstep(.22,.05,length(c-vec2(-.14,.14))*2.)+.12;a=mix(a,ring,vBub);}
   a*=vCol.a;gl_FragColor=vec4(vCol.rgb*a,a*uOcc);}`;
 
 const AM_VS=`precision highp float;attribute vec4 aP;uniform mat4 uProj,uView;uniform vec3 uCam,uFlow;uniform float uTime,uScale,uAlpha,uFocus;

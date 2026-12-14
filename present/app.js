@@ -127,7 +127,7 @@ function drawFg(cam,a,dark){const w=fg.width,h=fg.height;fgx.clearRect(0,0,w,h);
 let last=performance.now(),uiAct=-1,uiInkDark=null,lastFrame=null;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!ST.paused)ST.time+=dt*(ST.calm?.5:1);
   const k=ST.calm?14:ST.present?2.2:2.8;   /* 捲動跟隨的慣性：數字越小越滑順、越慢跟上 */ST.T+=(ST.want-ST.T)*(1-Math.exp(-dt*k));if(Math.abs(ST.want-ST.T)<1e-4)ST.T=ST.want;const T=ST.T;
-  const cam=camAt(T);{const asp=innerWidth/innerHeight;if(asp<1.5)cam.fov=Math.min(100,cam.fov*Math.pow(1.6/asp,.62))}if(!ST.calm&&!ST.paused){cam.pos=cam.pos.map((v,i)=>v+Math.sin(ST.time*(.21+i*.07)+i*2)*.12)}
+  const cam=camAt(T);{const asp=innerWidth/innerHeight;if(asp<1.5)cam.fov=Math.min(100,cam.fov*Math.pow(1.6/asp,.62))}if(!ST.calm&&!ST.paused){const uw=cam.pos[1]<0?1.8:1;cam.pos=cam.pos.map((v,i)=>v+(Math.sin(ST.time*(.21+i*.07)+i*2)*.12+Math.sin(ST.time*(.53+i*.11)+i)*.03)*uw);cam.look=cam.look.map((v,i)=>v+Math.sin(ST.time*(.17+i*.05)+i*3)*.06*uw)}   /* 水下鏡頭像手持防水殼：較大的慢浮動加細微晃動 */
   viewProj(cam);
   const sh=shapeAt(T),pal=palAt(T);flowStep(sh,dt);
   const ptA=track(TR.ptAlpha,T),bgA=track(TR.bgAlpha,T),irisV=track(TR.iris,T);
